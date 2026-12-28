@@ -44,8 +44,8 @@ npm run preview   # Previews www/ on http://localhost:4174
 
 All SPA routing configs are pre-configured so `/claim?t=<token>` resolves without 404s:
 
-- **Cloudflare Workers** (`customer-web/wrangler.jsonc`): run `npm run build` then `npx wrangler deploy` inside `customer-web/`.
-- **Cloudflare Pages** (`customer-web/public/_redirects`): set root directory to `customer-web`, build command `npm run build`, output directory `dist`.
+- **Cloudflare Workers** (`wrangler.jsonc` at root or `customer-web/wrangler.jsonc`): uses `"not_found_handling": "single-page-application"` (no `_redirects` file is used because Workers Static Assets rejects `/* /index.html 200` with error `100324`).
+- **Cloudflare Pages**: set root directory to `customer-web`, build command `npm run build`, output directory `dist`. Pages serves `index.html` automatically for SPA routes like `/claim` when no `404.html` is present.
 - **Vercel** (`customer-web/vercel.json`): set root directory to `customer-web`, build command `npm run build`, output directory `dist`.
 
 Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, and `VITE_PUBLIC_SITE_URL` in the hosting dashboard before deploying.
