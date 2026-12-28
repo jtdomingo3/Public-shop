@@ -29,6 +29,10 @@ import {
 
 type SmsFilter = 'inactive' | 'almost' | 'all';
 
+const MAX_SMS_BATCH_SIZE = 25;
+const MIN_SMS_DELAY_MS = 22000;
+const MAX_SMS_JITTER_MS = 8000;
+
 interface SmsQueueTabProps {
   settings: ShopSettings;
   customers: CustomerWithBalance[];
@@ -61,6 +65,7 @@ export function SmsQueueTab({
     current: number;
     total: number;
     currentName: string;
+    waitSec: number;
     sent: number;
     failed: number;
   } | null>(null);
@@ -130,12 +135,14 @@ export function SmsQueueTab({
     }
   };
 
+  const batchTargetsCount = Math.min(filteredList.length, MAX_SMS_BATCH_SIZE);
+
   const handleStartBatch = async () => {
     setBatchConfirmOpen(false);
     if (!canDirectSms || filteredList.length === 0) return;
     cancelBatchRef.current = false;
 
-    const targets = [...filteredList];
+    const targets = filteredList.slice(0, MAX_SMS_BATCH_SIZE);
     let sent = 0;
     let failed = 0;
 
@@ -144,6 +151,7 @@ export function SmsQueueTab({
       current: 0,
       total: targets.length,
       currentName: '',
+      waitSec: 0,
       sent: 0,
       failed: 0,
     });
@@ -156,6 +164,7 @@ export function SmsQueueTab({
         current: i + 1,
         total: targets.length,
         currentName: customer.full_name,
+        waitSec: 0,
         sent,
         failed,
       });
@@ -170,7 +179,21 @@ export function SmsQueueTab({
       }
 
       if (i < targets.length - 1 && !cancelBatchRef.current) {
-        await new Promise<void>((resolve) => window.setTimeout(resolve, 1500));
+        const delayMs = MIN_SMS_DELAY_MS + Math.floor(Math.random() * MAX_SMS_JITTER_MS);
+        const totalWaitSec = Math.ceil(delayMs / 1000);
+        for (let sec = totalWaitSec; sec > 0; sec -= 1) {
+          if (cancelBatchRef.current) break;
+          setBatchProgress({
+            running: true,
+            current: i + 1,
+            total: targets.length,
+            currentName: customer.full_name,
+            waitSec: sec,
+            sent,
+            failed,
+          });
+          await new Promise<void>((resolve) => window.setTimeout(resolve, 1000));
+        }
       }
     }
 
@@ -179,6 +202,7 @@ export function SmsQueueTab({
       current: targets.length,
       total: targets.length,
       currentName: cancelBatchRef.current ? 'Stopped' : 'Done',
+      waitSec: 0,
       sent,
       failed,
     });
@@ -260,7 +284,7 @@ export function SmsQueueTab({
                     className="btn-primary inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold cursor-pointer"
                   >
                     <Zap className="h-3.5 w-3.5 text-[#F7B94B]" />
-                    <span className="tabular-nums">Send All ({filteredList.length})</span>
+                    <span className="tabular-nums">Send Batch ({batchTargetsCount})</span>
                   </button>
                 )
               ) : (
@@ -291,7 +315,9 @@ export function SmsQueueTab({
             <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#0F2137]">
               <span>
                 {batchProgress.running
-                  ? `Sending ${batchProgress.current}/${batchProgress.total}: ${batchProgress.currentName}`
+                  ? batchProgress.waitSec > 0
+                    ? `Sent ${batchProgress.current}/${batchProgress.total} — next SMS in ${batchProgress.waitSec}s`
+                    : `Sending ${batchProgress.current}/${batchProgress.total}: ${batchProgress.currentName}`
                   : `${batchProgress.currentName} — ${batchProgress.sent} sent, ${batchProgress.failed} failed`}
               </span>
               {batchProgress.running ? (
@@ -509,11 +535,18 @@ export function SmsQueueTab({
         >
           <div className="animate-modal-in w-full max-w-sm rounded-[24px] bg-white p-6 shadow-2xl">
             <h3 className="font-display text-lg font-extrabold text-[#0F2137]">
-              Send SMS to {filteredList.length} {filteredList.length === 1 ? 'Customer' : 'Customers'}?
+              Send SMS to {batchTargetsCount} {batchTargetsCount === 1 ? 'Customer' : 'Customers'}?
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-[#3B536E]">
-              This sends each message directly from your phone&apos;s SIM card (1.5s spacing between texts) and uses your SIM load/SMS promo. Only confirmed sends are marked as texted.
+              To avoid carrier spam blocks and Android rate limits, messages are spaced{' '}
+              <strong>22–30 seconds</strong> apart (random jitter) and capped at{' '}
+              <strong>{MAX_SMS_BATCH_SIZE} per batch</strong>. Uses your SIM load/SMS promo; only confirmed sends are marked as texted.
             </p>
+            {filteredList.length > MAX_SMS_BATCH_SIZE && (
+              <p className="mt-2 rounded-xl bg-[#FFF7E6] px-3 py-2 text-xs font-semibold text-[#B45309]">
+                Sending the first {MAX_SMS_BATCH_SIZE} of {filteredList.length} customers. Wait 30+ minutes before starting the next batch.
+              </p>
+            )}
             <div className="mt-5 grid grid-cols-2 gap-2.5">
               <button
                 type="button"
