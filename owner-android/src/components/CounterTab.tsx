@@ -2,14 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import {
   Activity,
+  Clock,
   Copy,
   Download,
   FileDown,
   Gift,
   Loader2,
+  MapPin,
+  Phone,
   Printer,
   RefreshCw,
   RotateCcw,
+  Share2,
   Sun,
   SunDim,
   X,
@@ -25,7 +29,7 @@ import {
 } from '../lib/supabase';
 import { formatTime, sanitizeFilename } from '../lib/format';
 import { isWakeLockSupported } from '../lib/platform';
-import { exportPosterPdf, exportPosterPng } from '../lib/posterExport';
+import { exportPosterPdf, exportPosterPng, sharePosterPng } from '../lib/posterExport';
 
 interface CounterTabProps {
   settings: ShopSettings;
@@ -37,6 +41,7 @@ interface CounterTabProps {
   onRotateQr: () => Promise<void>;
   onVoidEntry: (entry: StampLedgerRow) => Promise<void>;
   onOpenRewards: () => void;
+  onOpenManage: () => void;
   onNotify: (msg: string, isError?: boolean) => void;
 }
 
@@ -55,13 +60,14 @@ export function CounterTab({
   onRotateQr,
   onVoidEntry,
   onOpenRewards,
+  onOpenManage,
   onNotify,
 }: CounterTabProps) {
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [rotating, setRotating] = useState(false);
   const [confirmRotateOpen, setConfirmRotateOpen] = useState(false);
   const [posterOpen, setPosterOpen] = useState(false);
-  const [exportingPoster, setExportingPoster] = useState<'png' | 'pdf' | null>(null);
+  const [exportingPoster, setExportingPoster] = useState<'png' | 'pdf' | 'share' | null>(null);
   const [voidingId, setVoidingId] = useState<string | null>(null);
   const [wakeActive, setWakeActive] = useState(false);
   const wakeLockRef = useRef<WakeLockSentinelLike | null>(null);
@@ -88,7 +94,7 @@ export function CounterTab({
       margin: 2,
       errorCorrectionLevel: 'M',
       color: {
-        dark: '#0A2E22',
+        dark: '#073466',
         light: '#FFFFFF',
       },
     })
@@ -176,7 +182,7 @@ export function CounterTab({
     }
   };
 
-  const handleExportPoster = async (kind: 'png' | 'pdf') => {
+  const handleExportPoster = async (kind: 'png' | 'pdf' | 'share') => {
     if (!posterRef.current || exportingPoster) return;
     setExportingPoster(kind);
     const filename = `${sanitizeFilename(settings.brand_name)}-counter-qr-poster`;
@@ -184,12 +190,10 @@ export function CounterTab({
       const result =
         kind === 'png'
           ? await exportPosterPng(posterRef.current, filename, `${settings.brand_name} QR Poster`)
-          : await exportPosterPdf(posterRef.current, filename, `${settings.brand_name} QR Poster`);
-      if (result === 'shared') {
-        onNotify(`Shared ${kind.toUpperCase()} counter poster.`);
-      } else if (result === 'downloaded') {
-        onNotify(`Saved ${kind.toUpperCase()} counter poster.`);
-      }
+          : kind === 'pdf'
+            ? await exportPosterPdf(posterRef.current, filename, `${settings.brand_name} QR Poster`)
+            : await sharePosterPng(posterRef.current, filename, `${settings.brand_name} QR Poster`);
+      onNotify(result.message, !result.ok);
     } catch {
       onNotify('Could not export counter poster. Try again.', true);
     } finally {
@@ -224,10 +228,10 @@ export function CounterTab({
       <section className="panel-card rounded-[24px] p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[11px] font-bold tracking-[0.12em] text-[#0F5A43] uppercase">
+            <p className="text-[11px] font-bold tracking-[0.12em] text-[#0B5CAD] uppercase">
               Active Counter QR
             </p>
-            <h2 className="mt-0.5 truncate font-display text-xl font-extrabold tracking-tight text-[#151916]">
+            <h2 className="mt-0.5 truncate font-display text-xl font-extrabold tracking-tight text-[#0F2137]">
               {settings.brand_name}
             </h2>
           </div>
@@ -239,8 +243,8 @@ export function CounterTab({
             title={wakeSupported ? 'Prevent screen from sleeping at the counter' : 'Wake Lock not supported in this browser'}
             className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition cursor-pointer disabled:opacity-50 ${
               wakeActive
-                ? 'border-[#D98A1C] bg-[#FEF6E6] text-[#B54708]'
-                : 'border-[#C2C8BE] bg-white text-[#475049] hover:bg-[#ECEEE9]'
+                ? 'border-[#D98A1C] bg-[#FFF7E6] text-[#B54708]'
+                : 'border-[#B6CBE2] bg-white text-[#3B536E] hover:bg-[#E6EFF9]'
             }`}
           >
             {wakeActive ? <Sun className="h-3.5 w-3.5" /> : <SunDim className="h-3.5 w-3.5" />}
@@ -249,31 +253,31 @@ export function CounterTab({
         </div>
 
         {/* High-contrast QR Display */}
-        <div className="mt-4 flex flex-col items-center rounded-[22px] border border-[#DDE1DA] bg-[#F9FAF8] p-5">
+        <div className="mt-4 flex flex-col items-center rounded-[22px] border border-[#D6E3F0] bg-[#F4F8FD] p-5">
           {loading ? (
             <div className="flex h-[240px] w-[240px] items-center justify-center rounded-2xl bg-white">
-              <Loader2 className="h-7 w-7 animate-spin text-[#0F5A43]" />
+              <Loader2 className="h-7 w-7 animate-spin text-[#0B5CAD]" />
             </div>
           ) : activeToken && qrDataUrl ? (
             <>
-              <div className="rounded-2xl border-2 border-[#0F5A43]/15 bg-white p-3 shadow-sm">
+              <div className="rounded-2xl border-2 border-[#0B5CAD]/15 bg-white p-3 shadow-sm">
                 <img
                   src={qrDataUrl}
                   alt="Active counter claim QR code"
                   className="block h-[230px] w-[230px] sm:h-[260px] sm:w-[260px]"
                 />
               </div>
-              <p className="mt-3 text-center text-xs font-semibold text-[#475049]">
+              <p className="mt-3 text-center text-xs font-semibold text-[#3B536E]">
                 Ask customers to scan with their phone camera
               </p>
-              <div className="mt-2 flex max-w-full items-center gap-1.5 rounded-lg border border-[#DDE1DA] bg-white px-2.5 py-1">
-                <span className="font-mono text-[11px] font-bold text-[#0F5A43]">
+              <div className="mt-2 flex max-w-full items-center gap-1.5 rounded-lg border border-[#D6E3F0] bg-white px-2.5 py-1">
+                <span className="font-mono text-[11px] font-bold text-[#0B5CAD]">
                   TOKEN: {activeToken.token_code.slice(-8)}
                 </span>
                 <button
                   type="button"
                   onClick={handleCopyLink}
-                  className="rounded p-1 text-[#6C766E] hover:bg-[#ECEEE9] hover:text-[#151916] cursor-pointer"
+                  className="rounded p-1 text-[#647D99] hover:bg-[#E6EFF9] hover:text-[#0F2137] cursor-pointer"
                   title="Copy claim URL"
                   aria-label="Copy claim URL"
                 >
@@ -283,7 +287,7 @@ export function CounterTab({
             </>
           ) : (
             <div className="py-10 text-center">
-              <p className="text-sm font-semibold text-[#475049]">No active QR token yet</p>
+              <p className="text-sm font-semibold text-[#3B536E]">No active QR token yet</p>
               <button
                 type="button"
                 onClick={handleQuickCreateToken}
@@ -305,7 +309,7 @@ export function CounterTab({
             onClick={() => setPosterOpen(true)}
             className="btn-primary flex items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-bold cursor-pointer"
           >
-            <Printer className="h-4 w-4 text-[#F5B041]" />
+            <Printer className="h-4 w-4 text-[#F7B94B]" />
             <span>Save / Share Poster</span>
           </button>
 
@@ -325,14 +329,14 @@ export function CounterTab({
       <section className="panel-card rounded-[24px] p-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FEF6E6] text-[#B54708]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFF7E6] text-[#B54708]">
               <Gift className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <h3 className="font-display text-sm font-extrabold text-[#151916]">
+              <h3 className="font-display text-sm font-extrabold text-[#0F2137]">
                 Active Rewards ({activeRewards.length})
               </h3>
-              <p className="truncate text-[11px] text-[#6C766E]">
+              <p className="truncate text-[11px] text-[#647D99]">
                 {activeRewards.length > 0
                   ? 'Visible on customer cards & counter poster'
                   : 'No rewards set yet — add milestones now'}
@@ -343,7 +347,7 @@ export function CounterTab({
           <button
             type="button"
             onClick={onOpenRewards}
-            className="btn-secondary shrink-0 rounded-xl px-3 py-2 text-xs font-bold text-[#0F5A43] cursor-pointer"
+            className="btn-secondary shrink-0 rounded-xl px-3 py-2 text-xs font-bold text-[#0B5CAD] cursor-pointer"
           >
             Edit Rewards
           </button>
@@ -354,7 +358,7 @@ export function CounterTab({
             {activeRewards.map((r) => (
               <span
                 key={r.id}
-                className="inline-flex items-center gap-1 rounded-full border border-[#F5B041]/55 bg-[#FEF6E6] px-2.5 py-1 text-[11px] font-semibold text-[#151916]"
+                className="inline-flex items-center gap-1 rounded-full border border-[#F7B94B]/55 bg-[#FFF7E6] px-2.5 py-1 text-[11px] font-semibold text-[#0F2137]"
               >
                 <span className="tabular-nums font-extrabold text-[#B54708]">
                   {r.stamps_required}
@@ -366,39 +370,75 @@ export function CounterTab({
         )}
       </section>
 
+      {/* Shop Info Quick Summary + Edit Button */}
+      <section className="panel-card rounded-[24px] p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 space-y-1 text-xs text-[#3B536E]">
+            <h3 className="font-display text-sm font-extrabold text-[#0F2137]">
+              Shop Details on Website
+            </h3>
+            {settings.hours && (
+              <div className="flex items-center gap-1.5">
+                <Clock className="h-3.5 w-3.5 shrink-0 text-[#0B5CAD]" />
+                <span className="truncate">{settings.hours}</span>
+              </div>
+            )}
+            {settings.address && (
+              <div className="flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#0B5CAD]" />
+                <span className="truncate">{settings.address}</span>
+              </div>
+            )}
+            {settings.contact_number && (
+              <div className="flex items-center gap-1.5">
+                <Phone className="h-3.5 w-3.5 shrink-0 text-[#0B5CAD]" />
+                <span>{settings.contact_number}</span>
+              </div>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={onOpenManage}
+            className="btn-secondary shrink-0 rounded-xl px-3 py-2 text-xs font-bold text-[#0B5CAD] cursor-pointer"
+          >
+            Edit Info
+          </button>
+        </div>
+      </section>
+
       {/* Today's Activity Feed */}
       <section className="panel-card rounded-[24px] p-5">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E6F2ED] text-[#0F5A43]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EAF3FC] text-[#0B5CAD]">
               <Activity className="h-4 w-4" />
             </span>
             <div>
-              <h3 className="font-display text-base font-extrabold text-[#151916]">
+              <h3 className="font-display text-base font-extrabold text-[#0F2137]">
                 Today&apos;s Activity Feed
               </h3>
-              <p className="text-xs text-[#6C766E]">
+              <p className="text-xs text-[#647D99]">
                 {todayLedger.length} {todayLedger.length === 1 ? 'entry' : 'entries'} today
               </p>
             </div>
           </div>
 
-          <div className="rounded-xl bg-[#E6F2ED] px-3 py-1.5 text-right">
-            <div className="text-[10px] font-bold tracking-wider text-[#0F5A43]/75 uppercase">
+          <div className="rounded-xl bg-[#EAF3FC] px-3 py-1.5 text-right">
+            <div className="text-[10px] font-bold tracking-wider text-[#0B5CAD]/75 uppercase">
               Issued
             </div>
-            <div className="tabular-nums font-display text-base leading-none font-extrabold text-[#0F5A43]">
+            <div className="tabular-nums font-display text-base leading-none font-extrabold text-[#0B5CAD]">
               +{totalStampsToday}
             </div>
           </div>
         </div>
 
         {todayLedger.length === 0 ? (
-          <div className="mt-4 rounded-2xl border border-dashed border-[#C2C8BE] bg-[#F9FAF8] px-4 py-7 text-center text-sm text-[#6C766E]">
+          <div className="mt-4 rounded-2xl border border-dashed border-[#B6CBE2] bg-[#F4F8FD] px-4 py-7 text-center text-sm text-[#647D99]">
             No stamp activity recorded yet today.
           </div>
         ) : (
-          <ul className="mt-4 divide-y divide-[#DDE1DA]">
+          <ul className="mt-4 divide-y divide-[#D6E3F0]">
             {todayLedger.map((entry) => {
               const cust = customerMap.get(entry.customer_id);
               const isPositive = entry.delta > 0;
@@ -408,17 +448,17 @@ export function CounterTab({
                     <span
                       className={`tabular-nums flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-display text-sm font-extrabold ${
                         isPositive
-                          ? 'bg-[#E6F2ED] text-[#0F5A43]'
-                          : 'bg-[#FEF6E6] text-[#B54708]'
+                          ? 'bg-[#EAF3FC] text-[#0B5CAD]'
+                          : 'bg-[#FFF7E6] text-[#B54708]'
                       }`}
                     >
                       {isPositive ? `+${entry.delta}` : entry.delta}
                     </span>
                     <div className="min-w-0">
-                      <div className="truncate font-display text-sm font-bold text-[#151916]">
+                      <div className="truncate font-display text-sm font-bold text-[#0F2137]">
                         {cust?.full_name || 'Customer'}
                       </div>
-                      <div className="truncate text-xs text-[#6C766E]">
+                      <div className="truncate text-xs text-[#647D99]">
                         {entry.note || (isPositive ? 'Stamp approved' : 'Adjustment')} •{' '}
                         {formatTime(entry.created_at)}
                       </div>
@@ -430,7 +470,7 @@ export function CounterTab({
                       type="button"
                       disabled={voidingId !== null}
                       onClick={() => handleVoid(entry)}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-red-200 bg-[#FEF3F2] px-2.5 py-1.5 text-xs font-bold text-[#B42318] transition hover:bg-red-100 disabled:opacity-50 cursor-pointer"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-red-200 bg-[#FEF2F2] px-2.5 py-1.5 text-xs font-bold text-[#C02626] transition hover:bg-red-100 disabled:opacity-50 cursor-pointer"
                     >
                       {voidingId === entry.id ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -450,15 +490,15 @@ export function CounterTab({
       {/* Rotate Confirmation Modal */}
       {confirmRotateOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D1A15]/60 p-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A1D33]/60 p-4 backdrop-blur-[2px]"
           role="dialog"
           aria-modal="true"
         >
           <div className="animate-modal-in w-full max-w-sm rounded-[24px] bg-white p-6 shadow-2xl">
-            <h3 className="font-display text-lg font-extrabold text-[#151916]">
+            <h3 className="font-display text-lg font-extrabold text-[#0F2137]">
               Rotate Counter QR Code?
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-[#475049]">
+            <p className="mt-2 text-sm leading-relaxed text-[#3B536E]">
               The current QR code will stop accepting new scans immediately. Any printed poster will need to be reprinted with the new QR.
             </p>
             <div className="mt-5 grid grid-cols-2 gap-2.5">
@@ -487,86 +527,86 @@ export function CounterTab({
       {/* Printable Counter Poster Modal */}
       {posterOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#0D1A15]/65 p-3 backdrop-blur-[2px] sm:items-center sm:p-5"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#0A1D33]/65 p-3 backdrop-blur-[2px] sm:items-center sm:p-5"
           role="dialog"
           aria-modal="true"
         >
           <div className="animate-modal-in w-full max-w-md overflow-hidden rounded-[26px] bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#DDE1DA] px-5 py-3.5">
-              <h3 className="font-display text-base font-extrabold text-[#151916]">
+            <div className="flex items-center justify-between border-b border-[#D6E3F0] px-5 py-3.5">
+              <h3 className="font-display text-base font-extrabold text-[#0F2137]">
                 Printable Counter Poster
               </h3>
               <button
                 type="button"
                 aria-label="Close poster preview"
                 onClick={() => setPosterOpen(false)}
-                className="rounded-xl p-1.5 text-[#6C766E] hover:bg-[#ECEEE9] hover:text-[#151916] cursor-pointer"
+                className="rounded-xl p-1.5 text-[#647D99] hover:bg-[#E6EFF9] hover:text-[#0F2137] cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="max-h-[70vh] overflow-y-auto bg-[#ECEEE9] p-4">
+            <div className="max-h-[70vh] overflow-y-auto bg-[#E6EFF9] p-4">
               {/* Printable poster capture node */}
               <div
                 ref={posterRef}
                 className="poster-print-area mx-auto w-full max-w-[380px] overflow-hidden rounded-[22px] bg-white text-center shadow-sm"
-                style={{ border: '2px solid #0F5A43' }}
+                style={{ border: '2px solid #0B5CAD' }}
               >
                 <div
                   className="px-6 pt-6 pb-5 text-white"
-                  style={{ background: 'linear-gradient(145deg, #116249 0%, #093B2C 100%)' }}
+                  style={{ background: 'linear-gradient(145deg, #1370CC 0%, #063263 100%)' }}
                 >
                   <img
                     src={appLogo}
                     alt=""
-                    className="mx-auto h-14 w-14 rounded-2xl object-cover shadow-md ring-1 ring-[#F5B041]/55"
+                    className="mx-auto h-14 w-14 rounded-2xl object-cover shadow-md ring-1 ring-[#F7B94B]/55"
                   />
                   <h4 className="mt-2.5 font-display text-2xl font-extrabold tracking-tight">
                     {settings.brand_name}
                   </h4>
                   {settings.tagline && (
-                    <p className="mt-1 text-xs font-medium text-emerald-100/90">{settings.tagline}</p>
+                    <p className="mt-1 text-xs font-medium text-sky-100/90">{settings.tagline}</p>
                   )}
                 </div>
 
                 <div className="px-6 py-5">
-                  <div className="text-[11px] font-extrabold tracking-[0.16em] text-[#0F5A43] uppercase">
+                  <div className="text-[11px] font-extrabold tracking-[0.16em] text-[#0B5CAD] uppercase">
                     Scan to Collect Stamps
                   </div>
 
-                  <div className="mx-auto mt-3 inline-block rounded-2xl border-2 border-[#0F5A43] bg-white p-3">
+                  <div className="mx-auto mt-3 inline-block rounded-2xl border-2 border-[#0B5CAD] bg-white p-3">
                     {qrDataUrl && (
                       <img src={qrDataUrl} alt="Counter Loyalty QR" className="block h-[190px] w-[190px]" />
                     )}
                   </div>
 
-                  <div className="mt-4 grid grid-cols-3 gap-2 text-[10.5px] font-semibold text-[#475049]">
-                    <div className="rounded-xl bg-[#F4F5F3] px-2 py-2">
-                      <div className="font-display text-xs font-extrabold text-[#0F5A43]">1</div>
+                  <div className="mt-4 grid grid-cols-3 gap-2 text-[10.5px] font-semibold text-[#3B536E]">
+                    <div className="rounded-xl bg-[#F0F6FC] px-2 py-2">
+                      <div className="font-display text-xs font-extrabold text-[#0B5CAD]">1</div>
                       Scan QR
                     </div>
-                    <div className="rounded-xl bg-[#F4F5F3] px-2 py-2">
-                      <div className="font-display text-xs font-extrabold text-[#0F5A43]">2</div>
+                    <div className="rounded-xl bg-[#F0F6FC] px-2 py-2">
+                      <div className="font-display text-xs font-extrabold text-[#0B5CAD]">2</div>
                       Enter Name
                     </div>
-                    <div className="rounded-xl bg-[#F4F5F3] px-2 py-2">
-                      <div className="font-display text-xs font-extrabold text-[#0F5A43]">3</div>
+                    <div className="rounded-xl bg-[#F0F6FC] px-2 py-2">
+                      <div className="font-display text-xs font-extrabold text-[#0B5CAD]">3</div>
                       Earn Rewards
                     </div>
                   </div>
 
                   {activeRewards.length > 0 && (
-                    <div className="mt-4 rounded-2xl border border-[#F5B041]/55 bg-[#FEF6E6] px-4 py-3 text-left">
+                    <div className="mt-4 rounded-2xl border border-[#F7B94B]/55 bg-[#FFF7E6] px-4 py-3 text-left">
                       <div className="mb-1.5 flex items-center gap-1.5 text-[10px] font-extrabold tracking-wider text-[#B54708] uppercase">
                         <Gift className="h-3.5 w-3.5" />
                         <span>Rewards You Can Unlock</span>
                       </div>
-                      <ul className="space-y-1 text-xs text-[#151916]">
+                      <ul className="space-y-1 text-xs text-[#0F2137]">
                         {activeRewards.map((r) => (
                           <li key={r.id} className="flex items-baseline justify-between gap-2">
                             <span className="font-semibold">{r.title}</span>
-                            <span className="shrink-0 tabular-nums font-display text-[11px] font-extrabold text-[#0F5A43]">
+                            <span className="shrink-0 tabular-nums font-display text-[11px] font-extrabold text-[#0B5CAD]">
                               {r.stamps_required} stamps
                             </span>
                           </li>
@@ -576,7 +616,7 @@ export function CounterTab({
                   )}
 
                   {(settings.hours || settings.address) && (
-                    <p className="mt-4 text-[10.5px] text-[#6C766E]">
+                    <p className="mt-4 text-[10.5px] text-[#647D99]">
                       {[settings.hours, settings.address].filter(Boolean).join(' • ')}
                     </p>
                   )}
@@ -584,7 +624,7 @@ export function CounterTab({
               </div>
             </div>
 
-            <div className="space-y-2 border-t border-[#DDE1DA] p-4">
+            <div className="space-y-2 border-t border-[#D6E3F0] p-4">
               <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
@@ -597,7 +637,7 @@ export function CounterTab({
                   ) : (
                     <Download className="h-4 w-4" />
                   )}
-                  <span>Save / Share PNG</span>
+                  <span>Save PNG</span>
                 </button>
                 <button
                   type="button"
@@ -610,17 +650,35 @@ export function CounterTab({
                   ) : (
                     <FileDown className="h-4 w-4" />
                   )}
-                  <span>Save / Share PDF</span>
+                  <span>Save PDF</span>
                 </button>
               </div>
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold text-[#475049] hover:bg-[#ECEEE9] cursor-pointer"
-              >
-                <Printer className="h-3.5 w-3.5" />
-                <span>Print View</span>
-              </button>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={exportingPoster !== null}
+                  onClick={() => handleExportPoster('share')}
+                  className="flex items-center justify-center gap-1.5 rounded-xl bg-[#EAF3FC] py-2.5 text-xs font-bold text-[#0B5CAD] hover:bg-[#d7e8f9] disabled:opacity-55 cursor-pointer"
+                >
+                  {exportingPoster === 'share' ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Share2 className="h-3.5 w-3.5" />
+                  )}
+                  <span>Share Poster</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="flex items-center justify-center gap-1.5 rounded-xl bg-[#F0F6FC] py-2.5 text-xs font-bold text-[#3B536E] hover:bg-[#E6EFF9] cursor-pointer"
+                >
+                  <Printer className="h-3.5 w-3.5" />
+                  <span>Print View</span>
+                </button>
+              </div>
+              <p className="text-center text-[10.5px] text-[#647D99]">
+                Saves to Gallery (Pictures/ChabzLoyalty) or Files (Download/ChabzLoyalty).
+              </p>
             </div>
           </div>
         </div>

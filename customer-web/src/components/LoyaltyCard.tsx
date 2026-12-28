@@ -46,8 +46,8 @@ const LoyaltyCardVisual = forwardRef<HTMLDivElement, InnerCardProps>(function Lo
       className="relative w-full overflow-hidden rounded-[22px] text-white"
       style={{
         background:
-          'radial-gradient(circle at 88% 12%, rgba(245, 176, 65, 0.22), transparent 38%), radial-gradient(circle at 12% 90%, rgba(19, 111, 82, 0.55), transparent 45%), linear-gradient(145deg, #116249 0%, #0d4b38 56%, #083326 100%)',
-        border: '1px solid rgba(245, 176, 65, 0.28)',
+          'radial-gradient(circle at 88% 12%, rgba(124, 196, 255, 0.26), transparent 38%), radial-gradient(circle at 12% 90%, rgba(37, 150, 243, 0.36), transparent 45%), linear-gradient(145deg, #1370CC 0%, #0a4e94 56%, #052B57 100%)',
+        border: '1px solid rgba(124, 196, 255, 0.30)',
       }}
     >
       {/* Top strip */}
@@ -58,14 +58,14 @@ const LoyaltyCardVisual = forwardRef<HTMLDivElement, InnerCardProps>(function Lo
               <img
                 src={appLogo}
                 alt=""
-                className="h-8 w-8 shrink-0 rounded-lg object-cover ring-1 ring-[#F5B041]/50"
+                className="h-8 w-8 shrink-0 rounded-lg object-cover ring-1 ring-[#F7B94B]/50"
               />
               <span className="font-display text-[16px] leading-tight font-extrabold tracking-tight text-white">
                 {brandName}
               </span>
             </div>
             {tagline && (
-              <p className="mt-1 text-[11px] leading-snug font-medium text-emerald-100/85">
+              <p className="mt-1 text-[11px] leading-snug font-medium text-sky-100/85">
                 {tagline}
               </p>
             )}
@@ -75,12 +75,12 @@ const LoyaltyCardVisual = forwardRef<HTMLDivElement, InnerCardProps>(function Lo
             className="shrink-0 rounded-xl px-2.5 py-1.5 text-right"
             style={{ background: 'rgba(255, 255, 255, 0.09)', border: '1px solid rgba(255, 255, 255, 0.14)' }}
           >
-            <div className="text-[10px] font-semibold tracking-wider text-emerald-100/75 uppercase">
+            <div className="text-[10px] font-semibold tracking-wider text-sky-100/75 uppercase">
               Stamps
             </div>
-            <div className="font-display tabular-nums text-[19px] leading-tight font-extrabold text-[#F5B041]">
+            <div className="font-display tabular-nums text-[19px] leading-tight font-extrabold text-[#F7B94B]">
               {safeStamps}
-              <span className="text-[12px] font-semibold text-emerald-100/70">/{displayTarget}</span>
+              <span className="text-[12px] font-semibold text-sky-100/70">/{displayTarget}</span>
             </div>
           </div>
         </div>
@@ -88,7 +88,7 @@ const LoyaltyCardVisual = forwardRef<HTMLDivElement, InnerCardProps>(function Lo
         {/* Customer identity row */}
         <div className="mt-4 flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5" style={{ background: 'rgba(0, 0, 0, 0.18)' }}>
           <div className="min-w-0">
-            <div className="text-[10px] font-medium tracking-wider text-emerald-100/65 uppercase">
+            <div className="text-[10px] font-medium tracking-wider text-sky-100/65 uppercase">
               Cardholder
             </div>
             <div className="truncate font-display text-[15px] font-bold text-white">
@@ -96,7 +96,7 @@ const LoyaltyCardVisual = forwardRef<HTMLDivElement, InnerCardProps>(function Lo
             </div>
           </div>
           {phone && (
-            <div className="shrink-0 font-mono text-[11px] font-medium text-emerald-100/80">
+            <div className="shrink-0 font-mono text-[11px] font-medium text-sky-100/80">
               {formatPhoneDisplay(phone)}
             </div>
           )}
@@ -122,7 +122,7 @@ const LoyaltyCardVisual = forwardRef<HTMLDivElement, InnerCardProps>(function Lo
                     ? {
                         background: isMilestone
                           ? 'linear-gradient(145deg, #FBD37A 0%, #D98A1C 100%)'
-                          : 'linear-gradient(145deg, #F5B041 0%, #C87914 100%)',
+                          : 'linear-gradient(145deg, #F7B94B 0%, #C87914 100%)',
                         boxShadow: '0 2px 8px rgba(0, 0, 0, 0.25)',
                         border: '2px solid rgba(255, 248, 224, 0.7)',
                       }
@@ -136,14 +136,14 @@ const LoyaltyCardVisual = forwardRef<HTMLDivElement, InnerCardProps>(function Lo
               >
                 {filled ? (
                   isMilestone || isLast ? (
-                    <Star className="h-4 w-4 fill-[#093B2C] text-[#093B2C]" />
+                    <Star className="h-4 w-4 fill-[#063263] text-[#063263]" />
                   ) : (
-                    <Check className="h-4 w-4 stroke-[3] text-[#093B2C]" />
+                    <Check className="h-4 w-4 stroke-[3] text-[#063263]" />
                   )
                 ) : isMilestone ? (
-                  <Gift className="h-3.5 w-3.5 text-[#F5B041]/85" />
+                  <Gift className="h-3.5 w-3.5 text-[#F7B94B]/85" />
                 ) : (
-                  <span className="tabular-nums text-[11px] font-semibold text-emerald-100/50">
+                  <span className="tabular-nums text-[11px] font-semibold text-sky-100/50">
                     {slotNumber}
                   </span>
                 )}
@@ -155,28 +155,28 @@ const LoyaltyCardVisual = forwardRef<HTMLDivElement, InnerCardProps>(function Lo
         {/* Status line */}
         <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
           {nextReward ? (
-            <div className="flex items-center gap-1.5 font-medium text-emerald-50">
-              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#F5B041]" />
+            <div className="flex items-center gap-1.5 font-medium text-sky-50">
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#F7B94B]" />
               <span>
-                <strong className="tabular-nums font-bold text-[#F5B041]">
+                <strong className="tabular-nums font-bold text-[#F7B94B]">
                   {nextReward.stamps_required - safeStamps} more
                 </strong>{' '}
                 for {nextReward.title}
               </span>
             </div>
           ) : latestUnlocked ? (
-            <div className="flex items-center gap-1.5 rounded-full bg-[#F5B041] px-2.5 py-0.5 text-[11px] font-bold text-[#093B2C]">
+            <div className="flex items-center gap-1.5 rounded-full bg-[#F7B94B] px-2.5 py-0.5 text-[11px] font-bold text-[#063263]">
               <Gift className="h-3 w-3 shrink-0" />
               <span>Unlocked: {latestUnlocked.title}</span>
             </div>
           ) : (
-            <span className="font-medium text-emerald-100/80">
+            <span className="font-medium text-sky-100/80">
               Collect stamps on every visit
             </span>
           )}
 
           {bonusStamps > 0 && (
-            <span className="rounded-full px-2 py-0.5 text-[10.5px] font-bold text-[#F5B041]" style={{ background: 'rgba(245, 176, 65, 0.16)' }}>
+            <span className="rounded-full px-2 py-0.5 text-[10.5px] font-bold text-[#F7B94B]" style={{ background: 'rgba(245, 176, 65, 0.16)' }}>
               +{bonusStamps} extra
             </span>
           )}
@@ -194,8 +194,8 @@ const LoyaltyCardVisual = forwardRef<HTMLDivElement, InnerCardProps>(function Lo
                   style={
                     reached
                       ? {
-                          background: '#F5B041',
-                          color: '#093B2C',
+                          background: '#F7B94B',
+                          color: '#063263',
                         }
                       : isNext
                         ? {
@@ -228,7 +228,7 @@ const LoyaltyCardVisual = forwardRef<HTMLDivElement, InnerCardProps>(function Lo
             left: '-8px',
             top: '0px',
             transform: 'translateY(-50%)',
-            background: '#F7F4EE',
+            background: '#F0F6FC',
           }}
         />
         <span
@@ -238,21 +238,21 @@ const LoyaltyCardVisual = forwardRef<HTMLDivElement, InnerCardProps>(function Lo
             right: '-8px',
             top: '0px',
             transform: 'translateY(-50%)',
-            background: '#F7F4EE',
+            background: '#F0F6FC',
           }}
         />
       </div>
 
       {/* Bottom strip with QR */}
-      <div className="flex items-center justify-between gap-4 px-5 py-3.5" style={{ background: 'rgba(6, 36, 27, 0.45)' }}>
+      <div className="flex items-center justify-between gap-4 px-5 py-3.5" style={{ background: 'rgba(5, 38, 78, 0.46)' }}>
         <div className="min-w-0">
-          <div className="text-[10px] font-semibold tracking-wider text-emerald-100/60 uppercase">
+          <div className="text-[10px] font-semibold tracking-wider text-sky-100/60 uppercase">
             Updated
           </div>
           <div className="mt-0.5 text-[12px] font-semibold text-white">
             {formatDateTime(updatedAt)}
           </div>
-          <div className="mt-1 text-[10.5px] leading-snug text-emerald-100/70">
+          <div className="mt-1 text-[10.5px] leading-snug text-sky-100/70">
             Scan QR anytime to check your live stamp balance
           </div>
         </div>
@@ -292,7 +292,7 @@ export function LoyaltyCard({
       margin: 1,
       errorCorrectionLevel: 'M',
       color: {
-        dark: '#093B2C',
+        dark: '#063263',
         light: '#FFFFFF',
       },
     })
@@ -362,7 +362,7 @@ export function LoyaltyCard({
             </button>
           </div>
           {exportMessage && (
-            <p className="text-center text-xs font-medium text-[#0F5A43]" role="status">
+            <p className="text-center text-xs font-medium text-[#0B5CAD]" role="status">
               {exportMessage}
             </p>
           )}

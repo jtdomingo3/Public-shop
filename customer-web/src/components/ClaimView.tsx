@@ -255,13 +255,13 @@ export function ClaimView({ token, settings, rewards, onGoHome }: ClaimViewProps
     return (
       <div className="mx-auto flex min-h-[85dvh] w-full max-w-md flex-col justify-center px-4 py-10">
         <div className="card-elevated rounded-[26px] p-6 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FEF3F2] text-[#B42318]">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FEF2F2] text-[#C02626]">
             <QrCode className="h-7 w-7" />
           </div>
-          <h1 className="mt-4 font-display text-xl font-extrabold text-[#1B1917]">
+          <h1 className="mt-4 font-display text-xl font-extrabold text-[#0F2137]">
             Missing QR Code Token
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#514A42]">
+          <p className="mt-2 text-sm leading-relaxed text-[#3B536E]">
             Please scan the QR code displayed at the {settings.brand_name} counter to claim your stamp.
           </p>
           <button
@@ -284,7 +284,7 @@ export function ClaimView({ token, settings, rewards, onGoHome }: ClaimViewProps
         <button
           type="button"
           onClick={onGoHome}
-          className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-[#514A42] transition hover:bg-[#F1ECE2] hover:text-[#1B1917] cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-[#3B536E] transition hover:bg-[#E6EFF9] hover:text-[#0F2137] cursor-pointer"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Shop Info</span>
@@ -294,9 +294,9 @@ export function ClaimView({ token, settings, rewards, onGoHome }: ClaimViewProps
           <img
             src={appLogo}
             alt=""
-            className="h-7 w-7 shrink-0 rounded-lg object-cover ring-1 ring-[#0F5A43]/20"
+            className="h-7 w-7 shrink-0 rounded-lg object-cover ring-1 ring-[#0B5CAD]/20"
           />
-          <span className="truncate font-display text-sm font-extrabold text-[#1B1917]">
+          <span className="truncate font-display text-sm font-extrabold text-[#0F2137]">
             {settings.brand_name}
           </span>
         </div>
@@ -305,29 +305,29 @@ export function ClaimView({ token, settings, rewards, onGoHome }: ClaimViewProps
       {/* Stage: Form */}
       {stage === 'form' && (
         <div className="card-elevated overflow-hidden rounded-[26px]">
-          <div className="px-6 py-5 text-white" style={{ background: 'linear-gradient(140deg, #12664C 0%, #093B2C 100%)' }}>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-[11px] font-semibold text-[#F5B041]">
+          <div className="px-6 py-5 text-white" style={{ background: 'linear-gradient(140deg, #1676D4 0%, #063263 100%)' }}>
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-[11px] font-semibold text-[#F7B94B]">
               <Sparkles className="h-3 w-3" />
               QR Scan Detected
             </div>
             <h1 className="mt-2.5 font-display text-2xl font-extrabold tracking-tight">
               Claim Your Stamp
             </h1>
-            <p className="mt-1 text-sm text-emerald-50/85">
+            <p className="mt-1 text-sm text-sky-50/85">
               Enter your details below and wait a moment for the counter to approve.
             </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4 p-6">
             {errorMsg && (
-              <div className="flex items-start gap-2.5 rounded-2xl border border-red-200 bg-[#FEF3F2] px-4 py-3 text-sm text-[#B42318]">
+              <div className="flex items-start gap-2.5 rounded-2xl border border-red-200 bg-[#FEF2F2] px-4 py-3 text-sm text-[#C02626]">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{errorMsg}</span>
               </div>
             )}
 
             <div>
-              <label htmlFor="claim-name" className="mb-1.5 block text-xs font-bold tracking-wide text-[#514A42] uppercase">
+              <label htmlFor="claim-name" className="mb-1.5 block text-xs font-bold tracking-wide text-[#3B536E] uppercase">
                 Full Name
               </label>
               <input
@@ -338,12 +338,12 @@ export function ClaimView({ token, settings, rewards, onGoHome }: ClaimViewProps
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 required
-                className="w-full rounded-xl border border-[#C9BFAE] bg-[#FCFBF8] px-4 py-3 text-[15px] font-medium text-[#1B1917] placeholder:text-[#A39A8E] focus:border-[#0F5A43] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-[#B6CBE2] bg-[#F7FAFF] px-4 py-3 text-[15px] font-medium text-[#0F2137] placeholder:text-[#8EA3BA] focus:border-[#0B5CAD] focus:bg-white focus:outline-none"
               />
             </div>
 
             <div>
-              <label htmlFor="claim-phone" className="mb-1.5 block text-xs font-bold tracking-wide text-[#514A42] uppercase">
+              <label htmlFor="claim-phone" className="mb-1.5 block text-xs font-bold tracking-wide text-[#3B536E] uppercase">
                 Mobile Number
               </label>
               <input
@@ -355,9 +355,9 @@ export function ClaimView({ token, settings, rewards, onGoHome }: ClaimViewProps
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 required
-                className="w-full rounded-xl border border-[#C9BFAE] bg-[#FCFBF8] px-4 py-3 text-[15px] font-medium text-[#1B1917] placeholder:text-[#A39A8E] focus:border-[#0F5A43] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-[#B6CBE2] bg-[#F7FAFF] px-4 py-3 text-[15px] font-medium text-[#0F2137] placeholder:text-[#8EA3BA] focus:border-[#0B5CAD] focus:bg-white focus:outline-none"
               />
-              <p className="mt-1.5 text-[11.5px] text-[#786F64]">
+              <p className="mt-1.5 text-[11.5px] text-[#647D99]">
                 We automatically accept 09..., +639..., or 639... formats.
               </p>
             </div>
@@ -374,7 +374,7 @@ export function ClaimView({ token, settings, rewards, onGoHome }: ClaimViewProps
                 </>
               ) : (
                 <>
-                  <Award className="h-4 w-4 text-[#F5B041]" />
+                  <Award className="h-4 w-4 text-[#F7B94B]" />
                   <span>Request Stamp</span>
                 </>
               )}
@@ -382,8 +382,8 @@ export function ClaimView({ token, settings, rewards, onGoHome }: ClaimViewProps
           </form>
 
           {rewards.length > 0 && (
-            <div className="border-t border-[#E2DACB] bg-[#F7F4EE]/70 px-6 py-4">
-              <p className="text-[11px] font-bold tracking-wider text-[#786F64] uppercase">
+            <div className="border-t border-[#D6E3F0] bg-[#F0F6FC]/70 px-6 py-4">
+              <p className="text-[11px] font-bold tracking-wider text-[#647D99] uppercase">
                 Available Rewards
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -393,9 +393,9 @@ export function ClaimView({ token, settings, rewards, onGoHome }: ClaimViewProps
                   .map((r) => (
                     <span
                       key={r.id}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#E2DACB] bg-white px-3 py-1 text-xs font-semibold text-[#1B1917]"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#D6E3F0] bg-white px-3 py-1 text-xs font-semibold text-[#0F2137]"
                     >
-                      <span className="tabular-nums font-extrabold text-[#0F5A43]">
+                      <span className="tabular-nums font-extrabold text-[#0B5CAD]">
                         {r.stamps_required}
                       </span>
                       <span>{r.title}</span>
@@ -411,43 +411,43 @@ export function ClaimView({ token, settings, rewards, onGoHome }: ClaimViewProps
       {stage === 'pending' && (
         <div className="card-elevated rounded-[26px] p-7 text-center">
           <div className="relative mx-auto flex h-20 w-20 items-center justify-center">
-            <span className="animate-pulse-ring absolute inset-0 rounded-full bg-[#F5B041]/40" />
-            <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-[#FEF6E6] text-[#D98A1C] ring-4 ring-[#F5B041]/25">
+            <span className="animate-pulse-ring absolute inset-0 rounded-full bg-[#F7B94B]/40" />
+            <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-[#FFF7E6] text-[#D98A1C] ring-4 ring-[#F7B94B]/25">
               <Clock className="h-8 w-8" />
             </div>
           </div>
 
-          <h1 className="mt-5 font-display text-2xl font-extrabold tracking-tight text-[#1B1917]">
+          <h1 className="mt-5 font-display text-2xl font-extrabold tracking-tight text-[#0F2137]">
             Waiting for counter approval...
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#514A42]">
+          <p className="mt-2 text-sm leading-relaxed text-[#3B536E]">
             Please keep this screen open while staff confirms your stamp request.
           </p>
 
-          <div className="mt-5 rounded-2xl border border-[#E2DACB] bg-[#F7F4EE] px-4 py-3.5 text-left">
-            <div className="flex items-center justify-between text-xs text-[#786F64]">
+          <div className="mt-5 rounded-2xl border border-[#D6E3F0] bg-[#F0F6FC] px-4 py-3.5 text-left">
+            <div className="flex items-center justify-between text-xs text-[#647D99]">
               <span className="font-semibold uppercase tracking-wider">Request Details</span>
-              <span className="tabular-nums font-mono font-bold text-[#0F5A43]">
+              <span className="tabular-nums font-mono font-bold text-[#0B5CAD]">
                 {formatTimer(elapsedSec)}
               </span>
             </div>
-            <div className="mt-1.5 font-display text-base font-bold text-[#1B1917]">
+            <div className="mt-1.5 font-display text-base font-bold text-[#0F2137]">
               {fullName.trim()}
             </div>
-            <div className="font-mono text-xs text-[#514A42]">
+            <div className="font-mono text-xs text-[#3B536E]">
               {formatPhoneDisplay(phone)}
             </div>
           </div>
 
-          <div className="mt-5 flex items-center justify-center gap-2 text-xs font-medium text-[#786F64]">
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0F5A43]" />
+          <div className="mt-5 flex items-center justify-center gap-2 text-xs font-medium text-[#647D99]">
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0B5CAD]" />
             <span>Checking automatically every 2 seconds</span>
           </div>
 
           <button
             type="button"
             onClick={handleResetToForm}
-            className="mt-6 text-xs font-semibold text-[#786F64] underline underline-offset-2 hover:text-[#1B1917] cursor-pointer"
+            className="mt-6 text-xs font-semibold text-[#647D99] underline underline-offset-2 hover:text-[#0F2137] cursor-pointer"
           >
             Cancel &amp; start a new request
           </button>
@@ -457,15 +457,15 @@ export function ClaimView({ token, settings, rewards, onGoHome }: ClaimViewProps
       {/* Stage: Approved */}
       {stage === 'approved' && approvedData && (
         <div className="space-y-5 animate-stamp-pop">
-          <div className="overflow-hidden rounded-[24px] p-5 text-center text-white" style={{ background: 'linear-gradient(135deg, #0F5A43 0%, #15795A 100%)', border: '1px solid rgba(245, 176, 65, 0.45)' }}>
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F5B041] text-[#093B2C] shadow-md">
+          <div className="overflow-hidden rounded-[24px] p-5 text-center text-white" style={{ background: 'linear-gradient(135deg, #0B5CAD 0%, #1575D6 100%)', border: '1px solid rgba(247, 185, 75, 0.5)' }}>
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F7B94B] text-[#063263] shadow-md">
               <PartyPopper className="h-6 w-6" />
             </div>
             <h1 className="mt-3 font-display text-2xl font-extrabold tracking-tight">
               +{approvedData.stampsAwarded}{' '}
               {approvedData.stampsAwarded === 1 ? 'Stamp' : 'Stamps'} Approved!
             </h1>
-            <p className="mt-1 text-sm text-emerald-50/90">
+            <p className="mt-1 text-sm text-sky-50/90">
               Thank you for visiting {settings.brand_name}. Save your updated card below.
             </p>
           </div>
@@ -494,13 +494,13 @@ export function ClaimView({ token, settings, rewards, onGoHome }: ClaimViewProps
       {/* Stage: Rejected */}
       {stage === 'rejected' && (
         <div className="card-elevated rounded-[26px] p-7 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FEF3F2] text-[#B42318]">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FEF2F2] text-[#C02626]">
             <ShieldAlert className="h-8 w-8" />
           </div>
-          <h1 className="mt-4 font-display text-2xl font-extrabold text-[#1B1917]">
+          <h1 className="mt-4 font-display text-2xl font-extrabold text-[#0F2137]">
             Request Not Approved
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#514A42]">
+          <p className="mt-2 text-sm leading-relaxed text-[#3B536E]">
             Please verify your visit details with the counter staff so they can help confirm your stamp.
           </p>
           <div className="mt-6 space-y-2.5">
@@ -526,13 +526,13 @@ export function ClaimView({ token, settings, rewards, onGoHome }: ClaimViewProps
       {/* Stage: Timeout */}
       {stage === 'timeout' && (
         <div className="card-elevated rounded-[26px] p-7 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FEF6E6] text-[#B87010]">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FFF7E6] text-[#B87010]">
             <Clock className="h-8 w-8" />
           </div>
-          <h1 className="mt-4 font-display text-xl font-extrabold text-[#1B1917]">
+          <h1 className="mt-4 font-display text-xl font-extrabold text-[#0F2137]">
             Still Waiting for Approval
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#514A42]">
+          <p className="mt-2 text-sm leading-relaxed text-[#3B536E]">
             We paused automatic checking after 5 minutes. If the counter just tapped approve, check again below.
           </p>
           <div className="mt-6 space-y-2.5">

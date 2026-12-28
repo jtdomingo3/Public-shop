@@ -1,10 +1,15 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
+  ExternalLink,
   Loader2,
   MessageSquareText,
   RotateCcw,
   Send,
+  ShieldCheck,
+  Smartphone,
+  StopCircle,
+  Zap,
 } from 'lucide-react';
 import type { CustomerWithBalance, RewardItem, ShopSettings } from '../lib/supabase';
 import {
@@ -15,6 +20,12 @@ import {
   renderSmsMessage,
 } from '../lib/format';
 import { launchSmsApp } from '../lib/platform';
+import {
+  isNativeBridgeAvailable,
+  openNativeAppSettings,
+  sendNativeSms,
+  type NativePermissionStatus,
+} from '../lib/nativeBridge';
 
 type SmsFilter = 'inactive' | 'almost' | 'all';
 
@@ -22,20 +33,41 @@ interface SmsQueueTabProps {
   settings: ShopSettings;
   customers: CustomerWithBalance[];
   rewards: RewardItem[];
+  permissions: NativePermissionStatus | null;
+  onRequestSmsPermission: () => Promise<NativePermissionStatus | null>;
   onMarkSent: (customerId: string) => Promise<boolean>;
+  onNotify: (msg: string, isError?: boolean) => void;
 }
 
 export function SmsQueueTab({
   settings,
   customers,
   rewards,
+  permissions,
+  onRequestSmsPermission,
   onMarkSent,
+  onNotify,
 }: SmsQueueTabProps) {
   const [filter, setFilter] = useState<SmsFilter>('inactive');
   const [hideRecentlyTexted, setHideRecentlyTexted] = useState(true);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [pendingConfirm, setPendingConfirm] = useState<CustomerWithBalance | null>(null);
   const [markingSent, setMarkingSent] = useState(false);
+  const [sendingId, setSendingId] = useState<string | null>(null);
+
+  const [batchConfirmOpen, setBatchConfirmOpen] = useState(false);
+  const [batchProgress, setBatchProgress] = useState<{
+    running: boolean;
+    current: number;
+    total: number;
+    currentName: string;
+    sent: number;
+    failed: number;
+  } | null>(null);
+  const cancelBatchRef = useRef(false);
+
+  const isNative = isNativeBridgeAvailable();
+  const canDirectSms = Boolean(isNative && permissions?.sms);
 
   const visibleByNudge = useMemo(() => {
     if (!hideRecentlyTexted) return customers;
@@ -72,10 +104,90 @@ export function SmsQueueTab({
       rewards,
     });
 
-  const handleSendSms = (customer: CustomerWithBalance) => {
+  const handleOpenMessages = (customer: CustomerWithBalance) => {
     const message = drafts[customer.id] ?? getDefaultDraft(customer);
     launchSmsApp(customer.phone, message);
     setPendingConfirm(customer);
+  };
+
+  const handleDirectSend = async (customer: CustomerWithBalance) => {
+    if (sendingId || batchProgress?.running) return;
+    const message = drafts[customer.id] ?? getDefaultDraft(customer);
+    setSendingId(customer.id);
+    try {
+      const res = await sendNativeSms(customer.phone, message);
+      if (!res.ok) {
+        if (res.needsPermission) {
+          await onRequestSmsPermission();
+        }
+        onNotify(res.error || 'SMS failed to send.', true);
+        return;
+      }
+      await onMarkSent(customer.id);
+      onNotify(`SMS sent to ${customer.full_name} via your SIM.`);
+    } finally {
+      setSendingId(null);
+    }
+  };
+
+  const handleStartBatch = async () => {
+    setBatchConfirmOpen(false);
+    if (!canDirectSms || filteredList.length === 0) return;
+    cancelBatchRef.current = false;
+
+    const targets = [...filteredList];
+    let sent = 0;
+    let failed = 0;
+
+    setBatchProgress({
+      running: true,
+      current: 0,
+      total: targets.length,
+      currentName: '',
+      sent: 0,
+      failed: 0,
+    });
+
+    for (let i = 0; i < targets.length; i += 1) {
+      if (cancelBatchRef.current) break;
+      const customer = targets[i];
+      setBatchProgress({
+        running: true,
+        current: i + 1,
+        total: targets.length,
+        currentName: customer.full_name,
+        sent,
+        failed,
+      });
+
+      const message = drafts[customer.id] ?? getDefaultDraft(customer);
+      const res = await sendNativeSms(customer.phone, message);
+      if (res.ok) {
+        sent += 1;
+        await onMarkSent(customer.id);
+      } else {
+        failed += 1;
+      }
+
+      if (i < targets.length - 1 && !cancelBatchRef.current) {
+        await new Promise<void>((resolve) => window.setTimeout(resolve, 1500));
+      }
+    }
+
+    setBatchProgress({
+      running: false,
+      current: targets.length,
+      total: targets.length,
+      currentName: cancelBatchRef.current ? 'Stopped' : 'Done',
+      sent,
+      failed,
+    });
+    onNotify(
+      cancelBatchRef.current
+        ? `Batch stopped: ${sent} sent, ${failed} failed.`
+        : `Batch complete: ${sent} sent${failed > 0 ? `, ${failed} failed` : ''}.`,
+      failed > 0 && sent === 0,
+    );
   };
 
   const handleConfirmSent = async () => {
@@ -95,18 +207,124 @@ export function SmsQueueTab({
     <div className="space-y-4">
       <section className="panel-card rounded-[24px] p-5">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E6F2ED] text-[#0F5A43]">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EAF3FC] text-[#0B5CAD]">
             <MessageSquareText className="h-4 w-4" />
           </span>
           <div>
-            <h2 className="font-display text-lg font-extrabold text-[#151916]">
+            <h2 className="font-display text-lg font-extrabold text-[#0F2137]">
               SMS Follow-Up Queue
             </h2>
-            <p className="text-xs text-[#6C766E]">
-              Manual-trigger SMS opens your phone&apos;s Messages app — zero SMS API cost.
+            <p className="text-xs text-[#647D99]">
+              {canDirectSms
+                ? 'Direct SIM SMS is enabled — uses your phone load/SMS promo.'
+                : 'Send via your phone SIM (Android app) or Messages app.'}
             </p>
           </div>
         </div>
+
+        {/* Direct SIM SMS permission status card on Android */}
+        {isNative && (
+          <div
+            className="mt-4 rounded-2xl border p-3.5"
+            style={
+              canDirectSms
+                ? { background: '#EAF3FC', borderColor: '#B6D4F2' }
+                : { background: '#FFF8E7', borderColor: '#F7B94B' }
+            }
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex min-w-0 items-center gap-2">
+                {canDirectSms ? (
+                  <ShieldCheck className="h-4.5 w-4.5 shrink-0 text-[#0B5CAD]" />
+                ) : (
+                  <Smartphone className="h-4.5 w-4.5 shrink-0 text-[#B54708]" />
+                )}
+                <div className="min-w-0">
+                  <div className="text-xs font-extrabold text-[#0F2137]">
+                    {canDirectSms ? 'Auto-Send SMS Ready (SIM)' : 'Enable Direct SIM SMS'}
+                  </div>
+                  <div className="text-[11px] text-[#3B536E]">
+                    {canDirectSms
+                      ? 'Send individually or run a confirmed batch using your SIM.'
+                      : 'Grant SMS permission to send texts directly without switching apps.'}
+                  </div>
+                </div>
+              </div>
+
+              {canDirectSms ? (
+                filteredList.length > 0 && (
+                  <button
+                    type="button"
+                    disabled={batchProgress?.running}
+                    onClick={() => setBatchConfirmOpen(true)}
+                    className="btn-primary inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold cursor-pointer"
+                  >
+                    <Zap className="h-3.5 w-3.5 text-[#F7B94B]" />
+                    <span className="tabular-nums">Send All ({filteredList.length})</span>
+                  </button>
+                )
+              ) : (
+                <div className="flex shrink-0 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => void onRequestSmsPermission()}
+                    className="btn-primary rounded-xl px-3 py-2 text-xs font-bold cursor-pointer"
+                  >
+                    Allow SMS
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void openNativeAppSettings()}
+                    className="btn-secondary rounded-xl px-2.5 py-2 text-xs font-bold cursor-pointer"
+                  >
+                    Settings
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Batch send progress bar */}
+        {batchProgress && (
+          <div className="mt-3 rounded-2xl border border-[#D6E3F0] bg-[#F4F8FD] p-3.5">
+            <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#0F2137]">
+              <span>
+                {batchProgress.running
+                  ? `Sending ${batchProgress.current}/${batchProgress.total}: ${batchProgress.currentName}`
+                  : `${batchProgress.currentName} — ${batchProgress.sent} sent, ${batchProgress.failed} failed`}
+              </span>
+              {batchProgress.running ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    cancelBatchRef.current = true;
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg bg-[#FEF2F2] px-2.5 py-1 text-[11px] font-bold text-[#C02626] cursor-pointer"
+                >
+                  <StopCircle className="h-3.5 w-3.5" />
+                  Stop
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setBatchProgress(null)}
+                  className="text-[11px] font-semibold text-[#0B5CAD] cursor-pointer"
+                >
+                  Dismiss
+                </button>
+              )}
+            </div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#D6E3F0]">
+              <div
+                className="h-full rounded-full bg-[#0B5CAD] transition-all"
+                style={{
+                  width: `${Math.min(100, Math.round((batchProgress.current / Math.max(1, batchProgress.total)) * 100))}%`,
+                }}
+              />
+            </div>
+          </div>
+        )}
 
         {/* Sub-filters */}
         <div className="mt-4 grid grid-cols-3 gap-2">
@@ -123,8 +341,8 @@ export function SmsQueueTab({
                 onClick={() => setFilter(item.key)}
                 className={`rounded-xl border px-2.5 py-2.5 text-center transition cursor-pointer ${
                   active
-                    ? 'border-[#0F5A43] bg-[#0F5A43] text-white'
-                    : 'border-[#C2C8BE] bg-white text-[#475049] hover:bg-[#ECEEE9]'
+                    ? 'border-[#0B5CAD] bg-[#0B5CAD] text-white'
+                    : 'border-[#B6CBE2] bg-white text-[#3B536E] hover:bg-[#E6EFF9]'
                 }`}
               >
                 <div className="tabular-nums font-display text-base leading-none font-extrabold">
@@ -137,24 +355,24 @@ export function SmsQueueTab({
         </div>
 
         {/* Recently texted toggle */}
-        <label className="mt-3.5 flex items-center justify-between gap-3 rounded-xl border border-[#DDE1DA] bg-[#F9FAF8] px-3.5 py-2.5 cursor-pointer">
-          <span className="text-xs font-semibold text-[#151916]">
+        <label className="mt-3.5 flex items-center justify-between gap-3 rounded-xl border border-[#D6E3F0] bg-[#F4F8FD] px-3.5 py-2.5 cursor-pointer">
+          <span className="text-xs font-semibold text-[#0F2137]">
             Hide recently texted (last 14 days)
           </span>
           <input
             type="checkbox"
             checked={hideRecentlyTexted}
             onChange={(e) => setHideRecentlyTexted(e.target.checked)}
-            className="h-4 w-4 accent-[#0F5A43]"
+            className="h-4 w-4 accent-[#0B5CAD]"
           />
         </label>
 
         {/* Queue list */}
         {filteredList.length === 0 ? (
-          <div className="mt-4 rounded-2xl border border-dashed border-[#C2C8BE] bg-[#F9FAF8] px-4 py-8 text-center">
-            <CheckCircle2 className="mx-auto h-6 w-6 text-[#0F5A43]" />
-            <p className="mt-2 text-sm font-semibold text-[#475049]">Queue is clear</p>
-            <p className="mt-0.5 text-xs text-[#6C766E]">
+          <div className="mt-4 rounded-2xl border border-dashed border-[#B6CBE2] bg-[#F4F8FD] px-4 py-8 text-center">
+            <CheckCircle2 className="mx-auto h-6 w-6 text-[#0B5CAD]" />
+            <p className="mt-2 text-sm font-semibold text-[#3B536E]">Queue is clear</p>
+            <p className="mt-0.5 text-xs text-[#647D99]">
               {filter === 'almost'
                 ? 'No customers are currently 1–2 stamps away from their next reward.'
                 : 'No matching customers need a follow-up text right now.'}
@@ -168,47 +386,48 @@ export function SmsQueueTab({
               const defaultMsg = getDefaultDraft(customer);
               const currentMsg = drafts[customer.id] ?? defaultMsg;
               const isEdited = currentMsg !== defaultMsg;
+              const isSending = sendingId === customer.id;
 
               return (
                 <li
                   key={customer.id}
-                  className="rounded-2xl border border-[#DDE1DA] bg-[#F9FAF8] p-4"
+                  className="rounded-2xl border border-[#D6E3F0] bg-[#F4F8FD] p-4"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="font-display text-[15px] font-bold text-[#151916]">
+                      <div className="font-display text-[15px] font-bold text-[#0F2137]">
                         {customer.full_name}
                       </div>
-                      <div className="font-mono text-xs text-[#475049]">
+                      <div className="font-mono text-xs text-[#3B536E]">
                         {formatPhoneDisplay(customer.phone)}
                       </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] font-bold">
-                      <span className="tabular-nums rounded-full bg-[#E6F2ED] px-2.5 py-0.5 text-[#0F5A43]">
+                      <span className="tabular-nums rounded-full bg-[#EAF3FC] px-2.5 py-0.5 text-[#0B5CAD]">
                         {customer.balance} stamps
                       </span>
                       {info.nextReward && info.remaining <= 2 && (
-                        <span className="rounded-full bg-[#FEF6E6] px-2.5 py-0.5 text-[#B54708]">
+                        <span className="rounded-full bg-[#FFF7E6] px-2.5 py-0.5 text-[#B54708]">
                           {info.remaining} away
                         </span>
                       )}
                       {Number.isFinite(inactiveDays) && inactiveDays >= 14 && (
-                        <span className="tabular-nums rounded-full bg-[#ECEEE9] px-2.5 py-0.5 text-[#475049]">
+                        <span className="tabular-nums rounded-full bg-[#E6EFF9] px-2.5 py-0.5 text-[#3B536E]">
                           {inactiveDays}d idle
                         </span>
                       )}
                     </div>
                   </div>
 
-                  <div className="mt-1.5 text-[11px] text-[#6C766E]">
+                  <div className="mt-1.5 text-[11px] text-[#647D99]">
                     Last visit: {formatDateShort(customer.last_visit_at)} • Last texted:{' '}
                     {formatDateShort(customer.last_nudged_at)}
                   </div>
 
                   <div className="mt-3">
                     <div className="mb-1 flex items-center justify-between">
-                      <span className="text-[10.5px] font-bold tracking-wide text-[#475049] uppercase">
+                      <span className="text-[10.5px] font-bold tracking-wide text-[#3B536E] uppercase">
                         Message Preview (editable)
                       </span>
                       {isEdited && (
@@ -221,7 +440,7 @@ export function SmsQueueTab({
                               return next;
                             })
                           }
-                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F5A43] hover:underline cursor-pointer"
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0B5CAD] hover:underline cursor-pointer"
                         >
                           <RotateCcw className="h-3 w-3" />
                           Reset
@@ -234,18 +453,46 @@ export function SmsQueueTab({
                       onChange={(e) =>
                         setDrafts((prev) => ({ ...prev, [customer.id]: e.target.value }))
                       }
-                      className="w-full resize-none rounded-xl border border-[#C2C8BE] bg-white px-3 py-2 text-xs leading-relaxed text-[#151916] focus:border-[#0F5A43] focus:outline-none"
+                      className="w-full resize-none rounded-xl border border-[#B6CBE2] bg-white px-3 py-2 text-xs leading-relaxed text-[#0F2137] focus:border-[#0B5CAD] focus:outline-none"
                     />
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => handleSendSms(customer)}
-                    className="btn-primary mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold cursor-pointer"
-                  >
-                    <Send className="h-4 w-4 text-[#F5B041]" />
-                    <span>Send SMS</span>
-                  </button>
+                  {canDirectSms ? (
+                    <div className="mt-2.5 grid grid-cols-[1fr_auto] gap-2">
+                      <button
+                        type="button"
+                        disabled={isSending || batchProgress?.running}
+                        onClick={() => void handleDirectSend(customer)}
+                        className="btn-primary flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold cursor-pointer"
+                      >
+                        {isSending ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Zap className="h-4 w-4 text-[#F7B94B]" />
+                        )}
+                        <span>{isSending ? 'Sending...' : 'Send SMS Now'}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        title="Open in Messages app instead"
+                        aria-label="Open in Messages app"
+                        onClick={() => handleOpenMessages(customer)}
+                        className="btn-secondary flex items-center justify-center rounded-xl px-3.5 py-3 text-xs font-bold cursor-pointer"
+                      >
+                        <ExternalLink className="h-4 w-4" />
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleOpenMessages(customer)}
+                      className="btn-primary mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold cursor-pointer"
+                    >
+                      <Send className="h-4 w-4 text-[#F7B94B]" />
+                      <span>Send SMS</span>
+                    </button>
+                  )}
                 </li>
               );
             })}
@@ -253,18 +500,53 @@ export function SmsQueueTab({
         )}
       </section>
 
-      {/* Follow-up confirmation modal */}
-      {pendingConfirm && (
+      {/* Batch auto-send confirmation modal */}
+      {batchConfirmOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D1A15]/60 p-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A1D33]/60 p-4 backdrop-blur-[2px]"
           role="dialog"
           aria-modal="true"
         >
           <div className="animate-modal-in w-full max-w-sm rounded-[24px] bg-white p-6 shadow-2xl">
-            <h3 className="font-display text-lg font-extrabold text-[#151916]">
+            <h3 className="font-display text-lg font-extrabold text-[#0F2137]">
+              Send SMS to {filteredList.length} {filteredList.length === 1 ? 'Customer' : 'Customers'}?
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#3B536E]">
+              This sends each message directly from your phone&apos;s SIM card (1.5s spacing between texts) and uses your SIM load/SMS promo. Only confirmed sends are marked as texted.
+            </p>
+            <div className="mt-5 grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setBatchConfirmOpen(false)}
+                className="btn-secondary rounded-xl px-4 py-3 text-sm font-bold cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleStartBatch()}
+                className="btn-primary flex items-center justify-center gap-1.5 rounded-xl px-4 py-3 text-sm font-bold cursor-pointer"
+              >
+                <Zap className="h-4 w-4 text-[#F7B94B]" />
+                <span>Send Now</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Follow-up confirmation modal for Messages-app launch */}
+      {pendingConfirm && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A1D33]/60 p-4 backdrop-blur-[2px]"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="animate-modal-in w-full max-w-sm rounded-[24px] bg-white p-6 shadow-2xl">
+            <h3 className="font-display text-lg font-extrabold text-[#0F2137]">
               Did you send the SMS to {pendingConfirm.full_name}?
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-[#475049]">
+            <p className="mt-2 text-sm leading-relaxed text-[#3B536E]">
               Marking as sent updates their follow-up date so you don&apos;t accidentally text them twice this week.
             </p>
             <div className="mt-5 grid grid-cols-2 gap-2.5">
@@ -285,7 +567,7 @@ export function SmsQueueTab({
                 {markingSent ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  <CheckCircle2 className="h-4 w-4 text-[#F5B041]" />
+                  <CheckCircle2 className="h-4 w-4 text-[#F7B94B]" />
                 )}
                 <span>Mark as Sent</span>
               </button>

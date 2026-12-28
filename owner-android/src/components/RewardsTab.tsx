@@ -128,18 +128,18 @@ export function RewardsTab({
       {/* Live Customer Roadmap Preview */}
       <section
         className="overflow-hidden rounded-[24px] p-5 text-white shadow-sm"
-        style={{ background: 'linear-gradient(140deg, #12664C 0%, #093B2C 100%)' }}
+        style={{ background: 'linear-gradient(140deg, #1676D4 0%, #063263 100%)' }}
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.12em] text-[#F5B041] uppercase">
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.12em] text-[#F7B94B] uppercase">
               <Gift className="h-3.5 w-3.5" />
               Customer Rewards Ladder
             </p>
             <h2 className="mt-1 font-display text-xl font-extrabold tracking-tight">
               {activeRewards.length} Active {activeRewards.length === 1 ? 'Reward' : 'Rewards'}
             </h2>
-            <p className="mt-0.5 text-xs text-emerald-100/85">
+            <p className="mt-0.5 text-xs text-sky-100/85">
               These milestones appear live on the customer loyalty card, QR poster, and Redeem menu.
             </p>
           </div>
@@ -152,7 +152,7 @@ export function RewardsTab({
                 key={r.id}
                 className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-white/20"
               >
-                <span className="tabular-nums rounded-full bg-[#F5B041] px-1.5 py-0.5 text-[10.5px] font-extrabold text-[#093B2C]">
+                <span className="tabular-nums rounded-full bg-[#F7B94B] px-1.5 py-0.5 text-[10.5px] font-extrabold text-[#063263]">
                   {r.stamps_required}
                 </span>
                 <span>{r.title}</span>
@@ -160,13 +160,13 @@ export function RewardsTab({
             ))}
           </div>
         ) : (
-          <div className="mt-4 rounded-2xl bg-black/20 p-3.5 text-xs text-emerald-50/90">
+          <div className="mt-4 rounded-2xl bg-black/20 p-3.5 text-xs text-sky-50/90">
             <p>No active rewards yet — customers only see raw stamp counts right now.</p>
             <button
               type="button"
               disabled={loadingSamples}
               onClick={handleLoadSamples}
-              className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[#F5B041] px-3.5 py-2 text-xs font-extrabold text-[#093B2C] transition hover:bg-[#FBD37A] disabled:opacity-60 cursor-pointer"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[#F7B94B] px-3.5 py-2 text-xs font-extrabold text-[#063263] transition hover:bg-[#FBD37A] disabled:opacity-60 cursor-pointer"
             >
               {loadingSamples ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -183,26 +183,26 @@ export function RewardsTab({
       <section className="panel-card rounded-[24px] p-5 space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="font-display text-base font-extrabold text-[#151916]">
+            <h3 className="font-display text-base font-extrabold text-[#0F2137]">
               Edit Reward Milestones
             </h3>
-            <p className="text-xs text-[#6C766E]">
+            <p className="text-xs text-[#647D99]">
               Tap Edit to change stamps, name, or promo details anytime.
             </p>
           </div>
 
           {sorted.length === 0 && (
-            <span className="rounded-full bg-[#FEF6E6] px-2.5 py-1 text-[10.5px] font-bold text-[#B54708]">
+            <span className="rounded-full bg-[#FFF7E6] px-2.5 py-1 text-[10.5px] font-bold text-[#B54708]">
               Empty
             </span>
           )}
         </div>
 
         {sorted.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#C2C8BE] bg-[#F9FAF8] px-4 py-6 text-center">
-            <Gift className="mx-auto h-7 w-7 text-[#98A19A]" />
-            <p className="mt-2 text-sm font-bold text-[#475049]">Add your first reward below</p>
-            <p className="mt-0.5 text-xs text-[#6C766E]">
+          <div className="rounded-2xl border border-dashed border-[#B6CBE2] bg-[#F4F8FD] px-4 py-6 text-center">
+            <Gift className="mx-auto h-7 w-7 text-[#8EA3BA]" />
+            <p className="mt-2 text-sm font-bold text-[#3B536E]">Add your first reward below</p>
+            <p className="mt-0.5 text-xs text-[#647D99]">
               Examples: Free Fold (3 stamps), ₱50 Discount (5), Free Dry / Spin (8), Free Wash Load (10).
             </p>
           </div>
@@ -218,15 +218,15 @@ export function RewardsTab({
                   className="rounded-2xl border p-4 transition"
                   style={
                     r.is_active
-                      ? { background: '#FFFFFF', borderColor: '#DDE1DA' }
-                      : { background: '#F4F5F3', borderColor: '#D0D5CC' }
+                      ? { background: '#FFFFFF', borderColor: '#D6E3F0' }
+                      : { background: '#F0F6FC', borderColor: '#C6D6E6' }
                   }
                 >
                   {isEditing ? (
                     <div className="space-y-2.5">
                       <div className="grid grid-cols-[90px_1fr] gap-2">
                         <div>
-                          <label className="mb-1 block text-[10px] font-bold tracking-wide text-[#475049] uppercase">
+                          <label className="mb-1 block text-[10px] font-bold tracking-wide text-[#3B536E] uppercase">
                             Stamps
                           </label>
                           <input
@@ -240,11 +240,11 @@ export function RewardsTab({
                                 stamps_required: Math.max(1, parseInt(e.target.value, 10) || 1),
                               }))
                             }
-                            className="w-full rounded-xl border border-[#C2C8BE] bg-white px-3 py-2 text-center tabular-nums text-sm font-extrabold text-[#151916] focus:border-[#0F5A43] focus:outline-none"
+                            className="w-full rounded-xl border border-[#B6CBE2] bg-white px-3 py-2 text-center tabular-nums text-sm font-extrabold text-[#0F2137] focus:border-[#0B5CAD] focus:outline-none"
                           />
                         </div>
                         <div>
-                          <label className="mb-1 block text-[10px] font-bold tracking-wide text-[#475049] uppercase">
+                          <label className="mb-1 block text-[10px] font-bold tracking-wide text-[#3B536E] uppercase">
                             Reward Title
                           </label>
                           <input
@@ -253,12 +253,12 @@ export function RewardsTab({
                             onChange={(e) =>
                               setEditDraft((prev) => ({ ...prev, title: e.target.value }))
                             }
-                            className="w-full rounded-xl border border-[#C2C8BE] bg-white px-3 py-2 text-sm font-semibold text-[#151916] focus:border-[#0F5A43] focus:outline-none"
+                            className="w-full rounded-xl border border-[#B6CBE2] bg-white px-3 py-2 text-sm font-semibold text-[#0F2137] focus:border-[#0B5CAD] focus:outline-none"
                           />
                         </div>
                       </div>
                       <div>
-                        <label className="mb-1 block text-[10px] font-bold tracking-wide text-[#475049] uppercase">
+                        <label className="mb-1 block text-[10px] font-bold tracking-wide text-[#3B536E] uppercase">
                           Description
                         </label>
                         <input
@@ -268,7 +268,7 @@ export function RewardsTab({
                           onChange={(e) =>
                             setEditDraft((prev) => ({ ...prev, description: e.target.value }))
                           }
-                          className="w-full rounded-xl border border-[#C2C8BE] bg-white px-3 py-2 text-sm text-[#151916] focus:border-[#0F5A43] focus:outline-none"
+                          className="w-full rounded-xl border border-[#B6CBE2] bg-white px-3 py-2 text-sm text-[#0F2137] focus:border-[#0B5CAD] focus:outline-none"
                         />
                       </div>
                       <div className="flex gap-2 pt-1">
@@ -288,7 +288,7 @@ export function RewardsTab({
                           {busyId === r.id ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
                           ) : (
-                            <CheckCircle2 className="h-3.5 w-3.5 text-[#F5B041]" />
+                            <CheckCircle2 className="h-3.5 w-3.5 text-[#F7B94B]" />
                           )}
                           <span>Save Changes</span>
                         </button>
@@ -301,8 +301,8 @@ export function RewardsTab({
                           <div
                             className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl tabular-nums ${
                               r.is_active
-                                ? 'bg-[#E6F2ED] text-[#0F5A43]'
-                                : 'bg-[#ECEEE9] text-[#6C766E]'
+                                ? 'bg-[#EAF3FC] text-[#0B5CAD]'
+                                : 'bg-[#E6EFF9] text-[#647D99]'
                             }`}
                           >
                             <span className="font-display text-lg leading-none font-extrabold">
@@ -313,11 +313,11 @@ export function RewardsTab({
                             </span>
                           </div>
                           <div className="min-w-0">
-                            <div className="font-display text-[15px] font-bold text-[#151916]">
+                            <div className="font-display text-[15px] font-bold text-[#0F2137]">
                               {r.title}
                             </div>
                             {r.description && (
-                              <p className="mt-0.5 text-xs leading-snug text-[#6C766E]">
+                              <p className="mt-0.5 text-xs leading-snug text-[#647D99]">
                                 {r.description}
                               </p>
                             )}
@@ -330,24 +330,24 @@ export function RewardsTab({
                           onClick={() => toggleActive(r)}
                           className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
                             r.is_active
-                              ? 'bg-[#E6F2ED] text-[#0F5A43]'
-                              : 'bg-[#ECEEE9] text-[#6C766E]'
+                              ? 'bg-[#EAF3FC] text-[#0B5CAD]'
+                              : 'bg-[#E6EFF9] text-[#647D99]'
                           }`}
                         >
                           {r.is_active ? 'Active' : 'Paused'}
                         </button>
                       </div>
 
-                      <div className="mt-3 flex items-center justify-end gap-2 border-t border-[#ECEEE9] pt-2.5">
+                      <div className="mt-3 flex items-center justify-end gap-2 border-t border-[#E6EFF9] pt-2.5">
                         {isConfirmDelete ? (
                           <>
-                            <span className="mr-auto text-xs font-semibold text-[#B42318]">
+                            <span className="mr-auto text-xs font-semibold text-[#C02626]">
                               Delete this reward?
                             </span>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
-                              className="rounded-lg border border-[#C2C8BE] bg-white px-2.5 py-1.5 text-xs font-bold text-[#475049] cursor-pointer"
+                              className="rounded-lg border border-[#B6CBE2] bg-white px-2.5 py-1.5 text-xs font-bold text-[#3B536E] cursor-pointer"
                             >
                               Keep
                             </button>
@@ -373,7 +373,7 @@ export function RewardsTab({
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(r.id)}
-                              className="inline-flex items-center gap-1 rounded-xl border border-red-200 bg-[#FEF3F2] px-3 py-1.5 text-xs font-bold text-[#B42318] cursor-pointer"
+                              className="inline-flex items-center gap-1 rounded-xl border border-red-200 bg-[#FEF2F2] px-3 py-1.5 text-xs font-bold text-[#C02626] cursor-pointer"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                               <span>Delete</span>
@@ -393,10 +393,10 @@ export function RewardsTab({
       {/* Add New Reward Form */}
       <form onSubmit={handleCreate} className="panel-card rounded-[24px] p-5 space-y-3">
         <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FEF6E6] text-[#B54708]">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FFF7E6] text-[#B54708]">
             <Plus className="h-4 w-4" />
           </span>
-          <h3 className="font-display text-base font-extrabold text-[#151916]">
+          <h3 className="font-display text-base font-extrabold text-[#0F2137]">
             Add New Reward
           </h3>
         </div>
@@ -415,7 +415,7 @@ export function RewardsTab({
                 setNewStamps(preset.stamps);
                 setNewTitle(preset.title);
               }}
-              className="rounded-lg border border-[#C2C8BE] bg-[#F4F5F3] px-2.5 py-1 text-[11px] font-bold text-[#475049] hover:border-[#0F5A43] hover:text-[#0F5A43] cursor-pointer"
+              className="rounded-lg border border-[#B6CBE2] bg-[#F0F6FC] px-2.5 py-1 text-[11px] font-bold text-[#3B536E] hover:border-[#0B5CAD] hover:text-[#0B5CAD] cursor-pointer"
             >
               + {preset.label}
             </button>
@@ -432,7 +432,7 @@ export function RewardsTab({
             placeholder="Stamps"
             value={newStamps}
             onChange={(e) => setNewStamps(Math.max(1, parseInt(e.target.value, 10) || 1))}
-            className="rounded-xl border border-[#C2C8BE] bg-[#FAFBFA] px-3 py-2.5 text-center tabular-nums text-sm font-extrabold text-[#151916] focus:border-[#0F5A43] focus:bg-white focus:outline-none"
+            className="rounded-xl border border-[#B6CBE2] bg-[#F5F9FF] px-3 py-2.5 text-center tabular-nums text-sm font-extrabold text-[#0F2137] focus:border-[#0B5CAD] focus:bg-white focus:outline-none"
           />
           <input
             type="text"
@@ -441,7 +441,7 @@ export function RewardsTab({
             placeholder="e.g. Free Wash Load"
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
-            className="rounded-xl border border-[#C2C8BE] bg-[#FAFBFA] px-3.5 py-2.5 text-sm font-medium text-[#151916] focus:border-[#0F5A43] focus:bg-white focus:outline-none"
+            className="rounded-xl border border-[#B6CBE2] bg-[#F5F9FF] px-3.5 py-2.5 text-sm font-medium text-[#0F2137] focus:border-[#0B5CAD] focus:bg-white focus:outline-none"
           />
         </div>
 
@@ -451,7 +451,7 @@ export function RewardsTab({
           placeholder="Description (optional, e.g. Up to 8kg regular load)"
           value={newDesc}
           onChange={(e) => setNewDesc(e.target.value)}
-          className="w-full rounded-xl border border-[#C2C8BE] bg-[#FAFBFA] px-3.5 py-2.5 text-sm text-[#151916] focus:border-[#0F5A43] focus:bg-white focus:outline-none"
+          className="w-full rounded-xl border border-[#B6CBE2] bg-[#F5F9FF] px-3.5 py-2.5 text-sm text-[#0F2137] focus:border-[#0B5CAD] focus:bg-white focus:outline-none"
         />
 
         <button
@@ -459,7 +459,7 @@ export function RewardsTab({
           disabled={adding}
           className="btn-primary flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold cursor-pointer"
         >
-          {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4 text-[#F5B041]" />}
+          {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4 text-[#F7B94B]" />}
           <span>Add Reward Milestone</span>
         </button>
       </form>

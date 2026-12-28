@@ -1,25 +1,29 @@
 @import "tailwindcss";
 
 :root {
-  --brand-primary: #0f5a43;
-  --brand-primary-deep: #093b2c;
-  --brand-primary-soft: #e6f2ed;
+  --brand-primary: #0b5cad;
+  --brand-primary-deep: #08427d;
+  --brand-primary-soft: #eaf3fc;
+  --brand-sky: #2596f3;
   --accent-gold: #d98a1c;
-  --accent-gold-bright: #f5b041;
-  --accent-gold-soft: #fef6e6;
-  --canvas: #f4f5f3;
+  --accent-gold-bright: #f7b94b;
+  --accent-gold-soft: #fff7e6;
+  --canvas: #f0f6fc;
   --surface-1: #ffffff;
-  --surface-2: #eceee9;
-  --border-subtle: #dde1da;
-  --border-strong: #c2c8be;
-  --text-main: #151916;
-  --text-sub: #475049;
-  --text-muted: #6c766e;
-  --danger: #b42318;
-  --danger-deep: #912018;
-  --danger-soft: #fef3f2;
-  --warning: #b54708;
-  --warning-soft: #fffaeb;
+  --surface-2: #f5f9ff;
+  --surface-3: #e6eff9;
+  --border-subtle: #d6e3f0;
+  --border-strong: #b6cbe2;
+  --text-main: #0f2137;
+  --text-sub: #3b536e;
+  --text-muted: #647d99;
+  --success: #0e7c5a;
+  --success-soft: #e6f6f0;
+  --danger: #c02626;
+  --danger-deep: #991b1b;
+  --danger-soft: #fef2f2;
+  --warning: #b45309;
+  --warning-soft: #fff8e7;
   --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -35,7 +39,7 @@
   body {
     margin: 0;
     min-height: 100dvh;
-    background-color: var(--canvas);
+    background: linear-gradient(180deg, #f3f8fe 0%, #eef5fc 100%);
     overflow-x: hidden;
     -webkit-tap-highlight-color: transparent;
   }
@@ -57,7 +61,9 @@
 .panel-card {
   background: var(--surface-1);
   border: 1px solid var(--border-subtle);
-  box-shadow: 0 1px 2px rgba(21, 25, 22, 0.04), 0 6px 20px -12px rgba(21, 25, 22, 0.08);
+  box-shadow:
+    0 1px 2px rgba(15, 33, 55, 0.04),
+    0 8px 22px -14px rgba(11, 92, 173, 0.14);
 }
 
 .btn-primary {
@@ -80,14 +86,14 @@
 }
 
 .btn-secondary {
-  background: var(--surface-1);
+  background: var(--surface-2);
   color: var(--text-main);
   border: 1px solid var(--border-strong);
   transition: transform 0.16s var(--ease-spring), background-color 0.16s ease;
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: var(--surface-2);
+  background: var(--surface-3);
 }
 
 .btn-secondary:active:not(:disabled) {

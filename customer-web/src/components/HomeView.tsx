@@ -100,41 +100,41 @@ export function HomeView({ settings, rewards, loadingMeta, metaError }: HomeView
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pt-5 pb-14 sm:px-6">
       {/* Shop Header Card */}
-      <header className="relative overflow-hidden rounded-[26px] p-6 text-white shadow-sm" style={{ background: 'linear-gradient(140deg, #12664C 0%, #0D4B38 60%, #083326 100%)' }}>
+      <header className="relative overflow-hidden rounded-[26px] p-6 text-white shadow-sm" style={{ background: 'linear-gradient(140deg, #1676D4 0%, #0A4E94 60%, #052B57 100%)' }}>
         <div
           className="pointer-events-none absolute -top-12 -right-10 h-40 w-40 rounded-full"
-          style={{ background: 'radial-gradient(circle, rgba(245, 176, 65, 0.28), transparent 70%)' }}
+          style={{ background: 'radial-gradient(circle, rgba(124, 196, 255, 0.30), transparent 70%)' }}
         />
         <div className="relative flex items-start gap-3.5">
           <img
             src={appLogo}
             alt={settings.brand_name}
-            className="h-13 w-13 shrink-0 rounded-2xl object-cover shadow-md ring-1 ring-[#F5B041]/45"
+            className="h-13 w-13 shrink-0 rounded-2xl object-cover shadow-md ring-1 ring-[#F7B94B]/45"
           />
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold tracking-[0.14em] text-[#F5B041] uppercase">
+            <p className="text-[11px] font-semibold tracking-[0.14em] text-[#F7B94B] uppercase">
               Digital Loyalty Card
             </p>
             <h1 className="mt-0.5 font-display text-[clamp(1.5rem,4vw,2rem)] leading-tight font-extrabold tracking-tight text-white">
               {loadingMeta ? 'Loading shop...' : settings.brand_name}
             </h1>
             {settings.tagline && (
-              <p className="mt-1 text-sm leading-relaxed text-emerald-50/85">{settings.tagline}</p>
+              <p className="mt-1 text-sm leading-relaxed text-sky-50/85">{settings.tagline}</p>
             )}
           </div>
         </div>
 
         {(settings.hours || settings.address || phoneDial) && (
-          <div className="relative mt-5 space-y-2 border-t border-white/15 pt-4 text-[13px] text-emerald-50/90">
+          <div className="relative mt-5 space-y-2 border-t border-white/15 pt-4 text-[13px] text-sky-50/90">
             {settings.hours && (
               <div className="flex items-start gap-2.5">
-                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#F5B041]" />
+                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#F7B94B]" />
                 <span>{settings.hours}</span>
               </div>
             )}
             {settings.address && (
               <div className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#F5B041]" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#F7B94B]" />
                 <span>{settings.address}</span>
               </div>
             )}
@@ -142,7 +142,7 @@ export function HomeView({ settings, rewards, loadingMeta, metaError }: HomeView
               <div className="flex flex-wrap gap-2 pt-2">
                 <a
                   href={`tel:${phoneDial}`}
-                  className="inline-flex items-center gap-2 rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-[#093B2C] transition hover:bg-emerald-50"
+                  className="inline-flex items-center gap-2 rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-[#063263] transition hover:bg-sky-50"
                 >
                   <Phone className="h-3.5 w-3.5" />
                   <span>Call {settings.contact_number}</span>
@@ -161,7 +161,7 @@ export function HomeView({ settings, rewards, loadingMeta, metaError }: HomeView
       </header>
 
       {metaError && (
-        <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-red-200 bg-[#FEF3F2] px-4 py-3 text-sm text-[#B42318]">
+        <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-red-200 bg-[#FEF2F2] px-4 py-3 text-sm text-[#C02626]">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{metaError}</span>
         </div>
@@ -170,14 +170,14 @@ export function HomeView({ settings, rewards, loadingMeta, metaError }: HomeView
       {/* Check My Stamps Section */}
       <section className="card-elevated mt-5 rounded-[24px] p-5 sm:p-6">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E6F2ED] text-[#0F5A43]">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EAF3FC] text-[#0B5CAD]">
             <Search className="h-4 w-4" />
           </div>
           <div>
-            <h2 className="font-display text-lg font-extrabold tracking-tight text-[#1B1917]">
+            <h2 className="font-display text-lg font-extrabold tracking-tight text-[#0F2137]">
               Check My Stamps
             </h2>
-            <p className="text-xs text-[#786F64]">
+            <p className="text-xs text-[#647D99]">
               Enter your mobile number to view and download your live card.
             </p>
           </div>
@@ -196,7 +196,7 @@ export function HomeView({ settings, rewards, loadingMeta, metaError }: HomeView
               placeholder="0917 123 4567"
               value={phoneInput}
               onChange={(e) => setPhoneInput(e.target.value)}
-              className="w-full rounded-xl border border-[#C9BFAE] bg-[#FCFBF8] px-4 py-3 text-[15px] font-medium text-[#1B1917] placeholder:text-[#A39A8E] focus:border-[#0F5A43] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-[#B6CBE2] bg-[#F7FAFF] px-4 py-3 text-[15px] font-medium text-[#0F2137] placeholder:text-[#8EA3BA] focus:border-[#0B5CAD] focus:bg-white focus:outline-none"
             />
           </div>
           <button
@@ -210,18 +210,18 @@ export function HomeView({ settings, rewards, loadingMeta, metaError }: HomeView
         </form>
 
         {lookupError && (
-          <div className="mt-3 flex items-start gap-2 rounded-xl border border-red-200 bg-[#FEF3F2] px-3.5 py-2.5 text-sm text-[#B42318]">
+          <div className="mt-3 flex items-start gap-2 rounded-xl border border-red-200 bg-[#FEF2F2] px-3.5 py-2.5 text-sm text-[#C02626]">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{lookupError}</span>
           </div>
         )}
 
         {notFound && (
-          <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[#E2DACB] bg-[#F1ECE2]/65 p-4 text-sm text-[#514A42]">
-            <UserRound className="mt-0.5 h-5 w-5 shrink-0 text-[#0F5A43]" />
+          <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[#D6E3F0] bg-[#E6EFF9]/65 p-4 text-sm text-[#3B536E]">
+            <UserRound className="mt-0.5 h-5 w-5 shrink-0 text-[#0B5CAD]" />
             <div>
-              <p className="font-semibold text-[#1B1917]">No loyalty card found for this number yet</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-[#786F64]">
+              <p className="font-semibold text-[#0F2137]">No loyalty card found for this number yet</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-[#647D99]">
                 Scan the QR code at the counter on your next visit to collect your first stamp!
               </p>
             </div>
@@ -230,13 +230,13 @@ export function HomeView({ settings, rewards, loadingMeta, metaError }: HomeView
 
         {customerStatus && (
           <div className="mt-5 animate-stamp-pop">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#E6F2ED] px-3.5 py-2 text-xs text-[#0F5A43]">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#EAF3FC] px-3.5 py-2 text-xs text-[#0B5CAD]">
               <span className="inline-flex items-center gap-1.5 font-bold">
                 <CheckCircle2 className="h-4 w-4" />
                 Live Balance Found
               </span>
               {customerStatus.last_visit_at && (
-                <span className="font-medium text-[#093B2C]/80">
+                <span className="font-medium text-[#063263]/80">
                   Last visit: {formatDateTime(customerStatus.last_visit_at)}
                 </span>
               )}
@@ -257,14 +257,14 @@ export function HomeView({ settings, rewards, loadingMeta, metaError }: HomeView
       {/* Rewards Roadmap */}
       <section className="card-elevated mt-5 rounded-[24px] p-5 sm:p-6">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FEF6E6] text-[#B87010]">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF7E6] text-[#B87010]">
             <Gift className="h-4 w-4" />
           </div>
           <div>
-            <h2 className="font-display text-lg font-extrabold tracking-tight text-[#1B1917]">
+            <h2 className="font-display text-lg font-extrabold tracking-tight text-[#0F2137]">
               Rewards Roadmap
             </h2>
-            <p className="text-xs text-[#786F64]">
+            <p className="text-xs text-[#647D99]">
               Collect stamps at the counter to unlock these perks.
             </p>
           </div>
@@ -273,14 +273,14 @@ export function HomeView({ settings, rewards, loadingMeta, metaError }: HomeView
         {loadingMeta ? (
           <div className="mt-4 space-y-2.5">
             {[1, 2].map((i) => (
-              <div key={i} className="h-16 animate-pulse rounded-2xl bg-[#F1ECE2]" />
+              <div key={i} className="h-16 animate-pulse rounded-2xl bg-[#E6EFF9]" />
             ))}
           </div>
         ) : sortedRewards.length === 0 ? (
-          <div className="mt-4 rounded-2xl border border-dashed border-[#C9BFAE] bg-[#F7F4EE] px-4 py-6 text-center">
-            <Gift className="mx-auto h-6 w-6 text-[#A39A8E]" />
-            <p className="mt-2 text-sm font-semibold text-[#514A42]">Rewards coming soon</p>
-            <p className="mt-0.5 text-xs text-[#786F64]">
+          <div className="mt-4 rounded-2xl border border-dashed border-[#B6CBE2] bg-[#F0F6FC] px-4 py-6 text-center">
+            <Gift className="mx-auto h-6 w-6 text-[#8EA3BA]" />
+            <p className="mt-2 text-sm font-semibold text-[#3B536E]">Rewards coming soon</p>
+            <p className="mt-0.5 text-xs text-[#647D99]">
               Keep collecting stamps — new reward milestones will appear here automatically.
             </p>
           </div>
@@ -297,8 +297,8 @@ export function HomeView({ settings, rewards, loadingMeta, metaError }: HomeView
                   className="flex items-start gap-3.5 rounded-2xl border p-3.5 transition"
                   style={
                     unlocked
-                      ? { background: '#FEF6E6', borderColor: '#F5B041' }
-                      : { background: '#FCFBF8', borderColor: '#E2DACB' }
+                      ? { background: '#FFF7E6', borderColor: '#F7B94B' }
+                      : { background: '#F7FAFF', borderColor: '#D6E3F0' }
                   }
                 >
                   <div
@@ -306,7 +306,7 @@ export function HomeView({ settings, rewards, loadingMeta, metaError }: HomeView
                     style={
                       unlocked
                         ? { background: '#D98A1C', color: '#FFFFFF' }
-                        : { background: '#E6F2ED', color: '#0F5A43' }
+                        : { background: '#EAF3FC', color: '#0B5CAD' }
                     }
                   >
                     <span className="font-display text-base leading-none font-extrabold">
@@ -319,22 +319,22 @@ export function HomeView({ settings, rewards, loadingMeta, metaError }: HomeView
 
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="font-display text-[15px] font-bold text-[#1B1917]">
+                      <h3 className="font-display text-[15px] font-bold text-[#0F2137]">
                         {reward.title}
                       </h3>
                       {unlocked ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#0F5A43] px-2.5 py-0.5 text-[11px] font-bold text-white">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#0B5CAD] px-2.5 py-0.5 text-[11px] font-bold text-white">
                           <CheckCircle2 className="h-3 w-3" />
                           Unlocked
                         </span>
                       ) : remaining !== null ? (
-                        <span className="tabular-nums text-[11px] font-semibold text-[#786F64]">
+                        <span className="tabular-nums text-[11px] font-semibold text-[#647D99]">
                           {remaining} more
                         </span>
                       ) : null}
                     </div>
                     {reward.description && (
-                      <p className="mt-0.5 text-xs leading-relaxed text-[#514A42]">
+                      <p className="mt-0.5 text-xs leading-relaxed text-[#3B536E]">
                         {reward.description}
                       </p>
                     )}
@@ -349,44 +349,44 @@ export function HomeView({ settings, rewards, loadingMeta, metaError }: HomeView
       {/* Services & Price List */}
       <section className="card-elevated mt-5 rounded-[24px] p-5 sm:p-6">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F1ECE2] text-[#514A42]">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E6EFF9] text-[#3B536E]">
             <Receipt className="h-4 w-4" />
           </div>
           <div>
-            <h2 className="font-display text-lg font-extrabold tracking-tight text-[#1B1917]">
+            <h2 className="font-display text-lg font-extrabold tracking-tight text-[#0F2137]">
               Services &amp; Price List
             </h2>
-            <p className="text-xs text-[#786F64]">Current rates posted by the shop.</p>
+            <p className="text-xs text-[#647D99]">Current rates posted by the shop.</p>
           </div>
         </div>
 
         {loadingMeta ? (
           <div className="mt-4 space-y-2">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-10 animate-pulse rounded-xl bg-[#F1ECE2]" />
+              <div key={i} className="h-10 animate-pulse rounded-xl bg-[#E6EFF9]" />
             ))}
           </div>
         ) : !settings.services || settings.services.length === 0 ? (
-          <div className="mt-4 rounded-2xl border border-dashed border-[#C9BFAE] bg-[#F7F4EE] px-4 py-6 text-center">
-            <p className="text-sm font-semibold text-[#514A42]">Ask at the counter for today&apos;s rates</p>
-            <p className="mt-0.5 text-xs text-[#786F64]">
+          <div className="mt-4 rounded-2xl border border-dashed border-[#B6CBE2] bg-[#F0F6FC] px-4 py-6 text-center">
+            <p className="text-sm font-semibold text-[#3B536E]">Ask at the counter for today&apos;s rates</p>
+            <p className="mt-0.5 text-xs text-[#647D99]">
               Our service menu will be listed here once published.
             </p>
           </div>
         ) : (
-          <ul className="mt-4 divide-y divide-[#E2DACB]">
+          <ul className="mt-4 divide-y divide-[#D6E3F0]">
             {settings.services.map((service, index) => (
               <li
                 key={`${service.name}-${index}`}
                 className="flex items-baseline justify-between gap-4 py-3 first:pt-1 last:pb-1"
               >
-                <span className="text-sm font-semibold text-[#1B1917]">{service.name}</span>
+                <span className="text-sm font-semibold text-[#0F2137]">{service.name}</span>
                 <span className="shrink-0 tabular-nums text-right">
-                  <span className="font-display text-[15px] font-extrabold text-[#0F5A43]">
+                  <span className="font-display text-[15px] font-extrabold text-[#0B5CAD]">
                     {formatPrice(service.price)}
                   </span>
                   {service.unit && (
-                    <span className="ml-1 text-xs font-medium text-[#786F64]">/ {service.unit}</span>
+                    <span className="ml-1 text-xs font-medium text-[#647D99]">/ {service.unit}</span>
                   )}
                 </span>
               </li>
@@ -395,8 +395,8 @@ export function HomeView({ settings, rewards, loadingMeta, metaError }: HomeView
         )}
       </section>
 
-      <footer className="mt-8 text-center text-xs text-[#786F64]">
-        <p className="font-medium text-[#514A42]">{settings.brand_name}</p>
+      <footer className="mt-8 text-center text-xs text-[#647D99]">
+        <p className="font-medium text-[#3B536E]">{settings.brand_name}</p>
         <p className="mt-1">Scan the shop counter QR code to earn stamps on your next visit.</p>
       </footer>
     </div>

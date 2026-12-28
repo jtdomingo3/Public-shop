@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<plugin xmlns="http://apache.org/cordova/ns/plugins/1.0"
+        xmlns:android="http://schemas.android.com/apk/res/android"
+        id="chabz-native-bridge"
+        version="1.0.0">
+    <name>Chabz Native Bridge</name>
+    <description>Runtime permissions, high-priority notifications, MediaStore save/share, and SIM SMS bridge for Android.</description>
+
+    <js-module src="www/nativeBridge.js" name="ChabzNativeBridge">
+        <clobbers target="ChabzNative" />
+    </js-module>
+
+    <platform name="android">
+        <config-file target="res/xml/config.xml" parent="/*">
+            <feature name="ChabzNativeBridge">
+                <param name="android-package" value="com.loyalty.owner.ChabzNativeBridge" />
+            </feature>
+        </config-file>
+
+        <config-file target="AndroidManifest.xml" parent="/*">
+            <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+            <uses-permission android:name="android.permission.VIBRATE" />
+            <uses-permission android:name="android.permission.SEND_SMS" />
+            <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+            <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+            <uses-feature android:name="android.hardware.telephony" android:required="false" />
+        </config-file>
+
+        <config-file target="AndroidManifest.xml" parent="/manifest/application">
+            <provider
+                android:name="androidx.core.content.FileProvider"
+                android:authorities="${applicationId}.chabzfileprovider"
+                android:exported="false"
+                android:grantUriPermissions="true">
+                <meta-data
+                    android:name="android.support.FILE_PROVIDER_PATHS"
+                    android:resource="@xml/chabz_file_paths" />
+            </provider>
+        </config-file>
+
+        <source-file src="src/android/ChabzNativeBridge.java" target-dir="src/com/loyalty/owner" />
+        <resource-file src="src/android/res/xml/chabz_file_paths.xml" target="res/xml/chabz_file_paths.xml" />
+        <resource-file src="src/android/res/drawable/ic_stat_loyalty.xml" target="res/drawable/ic_stat_loyalty.xml" />
+    </platform>
+</plugin>

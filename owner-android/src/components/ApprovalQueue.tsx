@@ -194,7 +194,7 @@ export function ApprovalQueue({
   return (
     <>
       {/* Persistent Top Pending Queue Bar (always visible across tabs) */}
-      <div className="sticky top-[56px] z-30 border-b border-[#F5B041]/60 bg-[#FFFAEB] px-3 py-2 shadow-xs">
+      <div className="sticky top-[56px] z-30 border-b border-[#F7B94B]/60 bg-[#FFF8E7] px-3 py-2 shadow-xs">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-2">
           <button
             type="button"
@@ -209,7 +209,7 @@ export function ApprovalQueue({
                 <span className="tabular-nums rounded-md bg-[#B54708] px-1.5 py-0.5 text-[10px] font-extrabold text-white uppercase">
                   {claims.length} Pending
                 </span>
-                <span className="truncate font-display text-sm font-bold text-[#151916]">
+                <span className="truncate font-display text-sm font-bold text-[#0F2137]">
                   {activeClaim?.full_name}
                 </span>
               </div>
@@ -242,8 +242,8 @@ export function ApprovalQueue({
                   }}
                   className={`shrink-0 rounded-lg border px-2.5 py-1 text-[11.5px] font-semibold transition cursor-pointer ${
                     selected
-                      ? 'border-[#0F5A43] bg-[#0F5A43] text-white'
-                      : 'border-[#E6C27A] bg-white text-[#475049] hover:border-[#D98A1C]'
+                      ? 'border-[#0B5CAD] bg-[#0B5CAD] text-white'
+                      : 'border-[#E6C27A] bg-white text-[#3B536E] hover:border-[#D98A1C]'
                   }`}
                 >
                   #{idx + 1} {claim.full_name.split(' ')[0]}
@@ -257,7 +257,7 @@ export function ApprovalQueue({
       {/* Real-Time Scan Approval Popup */}
       {popupOpen && activeClaim && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-[#0D1A15]/60 p-3 backdrop-blur-[2px] sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-[#0A1D33]/60 p-3 backdrop-blur-[2px] sm:items-center sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="approval-modal-title"
@@ -266,17 +266,17 @@ export function ApprovalQueue({
             {/* Popup header */}
             <div
               className="flex items-center justify-between gap-3 px-5 py-4 text-white"
-              style={{ background: 'linear-gradient(135deg, #0F5A43 0%, #093B2C 100%)' }}
+              style={{ background: 'linear-gradient(135deg, #0B5CAD 0%, #063263 100%)' }}
             >
               <div className="flex items-center gap-2.5">
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#F5B041] text-[#093B2C]">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#F7B94B] text-[#063263]">
                   <Sparkles className="h-5 w-5" />
                 </span>
                 <div>
                   <h2 id="approval-modal-title" className="font-display text-base font-extrabold leading-tight">
                     New Stamp Request
                   </h2>
-                  <p className="text-[11.5px] text-emerald-100/85">
+                  <p className="text-[11.5px] text-sky-100/85">
                     {claims.length > 1 ? `${claims.length} waiting in queue` : 'Confirm customer visit at counter'}
                   </p>
                 </div>
@@ -293,7 +293,7 @@ export function ApprovalQueue({
 
             {/* Queue switcher inside popup when rush-hour hits */}
             {claims.length > 1 && (
-              <div className="flex gap-1.5 overflow-x-auto border-b border-[#DDE1DA] bg-[#F4F5F3] px-4 py-2">
+              <div className="flex gap-1.5 overflow-x-auto border-b border-[#D6E3F0] bg-[#F0F6FC] px-4 py-2">
                 {claims.map((claim, idx) => {
                   const selected = activeClaim.id === claim.id;
                   return (
@@ -303,8 +303,8 @@ export function ApprovalQueue({
                       onClick={() => onSelectClaim(claim.id)}
                       className={`shrink-0 rounded-lg border px-2.5 py-1 text-xs font-semibold cursor-pointer ${
                         selected
-                          ? 'border-[#0F5A43] bg-[#0F5A43] text-white'
-                          : 'border-[#C2C8BE] bg-white text-[#475049]'
+                          ? 'border-[#0B5CAD] bg-[#0B5CAD] text-white'
+                          : 'border-[#B6CBE2] bg-white text-[#3B536E]'
                       }`}
                     >
                       {idx + 1}. {claim.full_name}
@@ -316,34 +316,34 @@ export function ApprovalQueue({
 
             <div className="p-5">
               {/* Customer identity + live lookup badge */}
-              <div className="rounded-2xl border border-[#DDE1DA] bg-[#F9FAF8] p-4">
+              <div className="rounded-2xl border border-[#D6E3F0] bg-[#F4F8FD] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   {lookup.loading ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECEEE9] px-2.5 py-1 text-[11px] font-bold text-[#475049]">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6EFF9] px-2.5 py-1 text-[11px] font-bold text-[#3B536E]">
                       <Loader2 className="h-3 w-3 animate-spin" />
                       Checking history...
                     </span>
                   ) : lookup.isReturning ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F2ED] px-2.5 py-1 text-[11px] font-extrabold tracking-wide text-[#0F5A43] uppercase">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF3FC] px-2.5 py-1 text-[11px] font-extrabold tracking-wide text-[#0B5CAD] uppercase">
                       <UserCheck className="h-3.5 w-3.5" />
                       RETURNING • {lookup.totalStamps} {lookup.totalStamps === 1 ? 'Stamp' : 'Stamps'}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF6E6] px-2.5 py-1 text-[11px] font-extrabold tracking-wide text-[#B54708] uppercase">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF7E6] px-2.5 py-1 text-[11px] font-extrabold tracking-wide text-[#B54708] uppercase">
                       <UserPlus className="h-3.5 w-3.5" />
                       NEW CUSTOMER
                     </span>
                   )}
 
-                  <span className="tabular-nums text-[11.5px] font-semibold text-[#6C766E]">
+                  <span className="tabular-nums text-[11.5px] font-semibold text-[#647D99]">
                     {formatTime(activeClaim.created_at)} • {relativeAge(activeClaim.created_at)}
                   </span>
                 </div>
 
-                <div className="mt-3 font-display text-2xl font-extrabold tracking-tight text-[#151916]">
+                <div className="mt-3 font-display text-2xl font-extrabold tracking-tight text-[#0F2137]">
                   {activeClaim.full_name}
                 </div>
-                <div className="mt-0.5 font-mono text-sm font-semibold text-[#475049]">
+                <div className="mt-0.5 font-mono text-sm font-semibold text-[#3B536E]">
                   {formatPhoneDisplay(activeClaim.phone)}
                 </div>
               </div>
@@ -351,10 +351,10 @@ export function ApprovalQueue({
               {/* Stamp selector */}
               <div className="mt-4">
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="text-xs font-bold tracking-wide text-[#475049] uppercase">
+                  <span className="text-xs font-bold tracking-wide text-[#3B536E] uppercase">
                     Stamps to Award
                   </span>
-                  <span className="tabular-nums text-xs font-semibold text-[#0F5A43]">
+                  <span className="tabular-nums text-xs font-semibold text-[#0B5CAD]">
                     New total: {lookup.totalStamps + stampCount}
                   </span>
                 </div>
@@ -367,20 +367,20 @@ export function ApprovalQueue({
                       onClick={() => setStampCount(preset)}
                       className={`tabular-nums rounded-xl border py-2.5 text-sm font-extrabold transition cursor-pointer ${
                         stampCount === preset
-                          ? 'border-[#0F5A43] bg-[#0F5A43] text-white shadow-sm'
-                          : 'border-[#C2C8BE] bg-white text-[#151916] hover:bg-[#ECEEE9]'
+                          ? 'border-[#0B5CAD] bg-[#0B5CAD] text-white shadow-sm'
+                          : 'border-[#B6CBE2] bg-white text-[#0F2137] hover:bg-[#E6EFF9]'
                       }`}
                     >
                       +{preset}
                     </button>
                   ))}
 
-                  <div className="flex items-center justify-between rounded-xl border border-[#C2C8BE] bg-white px-1">
+                  <div className="flex items-center justify-between rounded-xl border border-[#B6CBE2] bg-white px-1">
                     <button
                       type="button"
                       aria-label="Decrease stamps"
                       onClick={() => setStampCount((c) => Math.max(1, c - 1))}
-                      className="rounded-lg p-1.5 text-[#475049] hover:bg-[#ECEEE9] cursor-pointer"
+                      className="rounded-lg p-1.5 text-[#3B536E] hover:bg-[#E6EFF9] cursor-pointer"
                     >
                       <Minus className="h-3.5 w-3.5" />
                     </button>
@@ -394,13 +394,13 @@ export function ApprovalQueue({
                         const val = parseInt(e.target.value, 10);
                         setStampCount(Number.isFinite(val) ? Math.max(1, Math.min(50, val)) : 1);
                       }}
-                      className="w-8 bg-transparent text-center tabular-nums text-sm font-extrabold text-[#151916] focus:outline-none"
+                      className="w-8 bg-transparent text-center tabular-nums text-sm font-extrabold text-[#0F2137] focus:outline-none"
                     />
                     <button
                       type="button"
                       aria-label="Increase stamps"
                       onClick={() => setStampCount((c) => Math.min(50, c + 1))}
-                      className="rounded-lg p-1.5 text-[#475049] hover:bg-[#ECEEE9] cursor-pointer"
+                      className="rounded-lg p-1.5 text-[#3B536E] hover:bg-[#E6EFF9] cursor-pointer"
                     >
                       <Plus className="h-3.5 w-3.5" />
                     </button>
@@ -419,7 +419,7 @@ export function ApprovalQueue({
                   {busyAction === 'approve' ? (
                     <Loader2 className="h-5 w-5 animate-spin" />
                   ) : (
-                    <Check className="h-5 w-5 stroke-[3] text-[#F5B041]" />
+                    <Check className="h-5 w-5 stroke-[3] text-[#F7B94B]" />
                   )}
                   <span className="tabular-nums">Approve (+{stampCount})</span>
                 </button>
@@ -434,7 +434,7 @@ export function ApprovalQueue({
                     {busyAction === 'reject' ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
-                      <X className="h-4 w-4 text-[#B42318]" />
+                      <X className="h-4 w-4 text-[#C02626]" />
                     )}
                     <span>Reject</span>
                   </button>
@@ -443,7 +443,7 @@ export function ApprovalQueue({
                     type="button"
                     onClick={() => handleReject('block')}
                     disabled={busyAction !== null}
-                    className="flex items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-[#FEF3F2] px-3 py-3 text-sm font-bold text-[#B42318] transition hover:bg-red-100 disabled:opacity-55 cursor-pointer"
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-[#FEF2F2] px-3 py-3 text-sm font-bold text-[#C02626] transition hover:bg-red-100 disabled:opacity-55 cursor-pointer"
                   >
                     {busyAction === 'block' ? (
                       <Loader2 className="h-4 w-4 animate-spin" />

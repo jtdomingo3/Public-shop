@@ -281,3 +281,40 @@ export const SAMPLE_LAUNDRY_REWARDS: Array<{
     description: '1 free Full Service wash (min 8kg load)',
   },
 ];
+
+export const DUMMY_CUSTOMERS: Array<{
+  phone: string;
+  full_name: string;
+  stamps: number;
+  daysAgo: number;
+  note: string;
+}> = [
+  {
+    phone: '09000000001',
+    full_name: 'Ana Reyes [DUMMY]',
+    stamps: 8,
+    daysAgo: 2,
+    note: '[DUMMY] Keep-alive sample visit (2 away from Free Wash)',
+  },
+  {
+    phone: '09000000002',
+    full_name: 'Ben Cruz [DUMMY]',
+    stamps: 2,
+    daysAgo: 18,
+    note: '[DUMMY] Keep-alive sample visit (inactive & 1 away from Free Fold)',
+  },
+  {
+    phone: '09000000003',
+    full_name: 'Clara Santos [DUMMY]',
+    stamps: 5,
+    daysAgo: 21,
+    note: '[DUMMY] Keep-alive sample visit (₱50 Discount ready to redeem)',
+  },
+];
+
+const DUMMY_PHONE_SET = new Set(DUMMY_CUSTOMERS.map((d) => d.phone));
+
+export function isDummyCustomer(customer: Pick<CustomerRow, 'phone' | 'full_name'>): boolean {
+  const digits = (customer.phone || '').replace(/\D/g, '');
+  return DUMMY_PHONE_SET.has(digits) || /\[DUMMY\]/i.test(customer.full_name || '');
+}

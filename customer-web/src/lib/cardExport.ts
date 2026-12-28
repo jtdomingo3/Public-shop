@@ -32,7 +32,7 @@ export async function renderCardDataUrl(element: HTMLElement): Promise<string> {
   return toPng(element, {
     pixelRatio: 3,
     cacheBust: true,
-    backgroundColor: '#0F5A43',
+    backgroundColor: '#0B5CAD',
   });
 }
 
