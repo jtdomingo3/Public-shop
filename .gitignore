@@ -1,4 +1,24 @@
 # Environment variables / secrets
 .env
+.env.local
 .env.*
 !.env.example
+
+# Dependencies & build outputs
+node_modules/
+dist/
+www/
+
+# Android / Cordova generated & signing secrets
+release.keystore
+*.keystore
+*.jks
+build.json
+platforms/
+plugins/
+dist-apk/
+
+# OS / editor noise
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,12 @@
+{
+  "android": {
+    "release": {
+      "keystore": "release.keystore",
+      "storePassword": "CHANGE_ME_STORE_PASSWORD",
+      "alias": "loyalty-owner",
+      "password": "CHANGE_ME_KEY_PASSWORD",
+      "keystoreType": "PKCS12",
+      "packageType": "apk"
+    }
+  }
+}

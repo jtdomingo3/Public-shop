@@ -1,0 +1,17 @@
+.env
+.env.local
+.env.*
+!.env.example
+node_modules/
+dist/
+www/
+release.keystore
+*.keystore
+*.jks
+build.json
+platforms/
+plugins/
+dist-apk/
+*.log
+.DS_Store
+Thumbs.db
