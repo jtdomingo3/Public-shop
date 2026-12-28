@@ -1,0 +1,10 @@
+{
+  "name": "public-shop-loyalty",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix customer-web ci --no-audit --no-fund && npm --prefix customer-web run build",
+    "dev": "npm --prefix customer-web run dev",
+    "preview": "npm --prefix customer-web run preview",
+    "deploy": "npm run build && npx wrangler deploy --config wrangler.jsonc"
+  }
+}

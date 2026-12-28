@@ -92,6 +92,7 @@ apksigner verify --verbose --print-certs owner-android/dist-apk/owner-loyalty-si
 ```
 
 ### Sideloading onto the Owner's Android Phone
-1. Transfer `owner-android/dist-apk/owner-loyalty-signed.apk` to the Android phone via USB cable, Quick Share, Google Drive, or messaging app.
-2. Tap the `.apk` file and allow **Install unknown apps** for the file manager/browser if prompted.
-3. Open **Loyalty Owner**, sign in with your Supabase Auth owner account email & password, tap **Test Chime** to unlock counter audio, and keep your active QR poster displayed or printed.
+1. **Create a dedicated shop owner account (not your Supabase dashboard login):** in Supabase Dashboard → **Authentication → Users → Add user**, create an email + password solely for the shop (and disable public signups under **Authentication → Sign In / Providers** so strangers cannot register as owners).
+2. Transfer `owner-android/dist-apk/owner-loyalty-signed.apk` to the Android phone via USB cable, Quick Share, Google Drive, or messaging app.
+3. Tap the `.apk` file and allow **Install unknown apps** for the file manager/browser if prompted.
+4. Open **Loyalty Owner**, sign in **once** with that shop owner account (keep **Keep me signed in on this device** checked—or uncheck it if you prefer signing in every time), tap **Test Chime** to unlock counter audio, and keep your active QR poster displayed or printed.

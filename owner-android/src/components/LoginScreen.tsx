@@ -1,6 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { AlertCircle, Eye, EyeOff, Loader2, Lock, QrCode } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import {
+  getRememberDevice,
+  getSavedOwnerEmail,
+  saveOwnerEmail,
+  setRememberDevice,
+  supabase,
+} from '../lib/supabase';
 import { unlockAudio } from '../lib/platform';
 
 interface LoginScreenProps {
@@ -8,8 +14,9 @@ interface LoginScreenProps {
 }
 
 export function LoginScreen({ onSignedIn }: LoginScreenProps) {
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => getSavedOwnerEmail());
   const [password, setPassword] = useState('');
+  const [rememberDevice, setRememberDeviceState] = useState(() => getRememberDevice());
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -21,6 +28,8 @@ export function LoginScreen({ onSignedIn }: LoginScreenProps) {
     setLoading(true);
 
     try {
+      setRememberDevice(rememberDevice);
+
       const { error } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
@@ -31,6 +40,7 @@ export function LoginScreen({ onSignedIn }: LoginScreenProps) {
         return;
       }
 
+      saveOwnerEmail(email, rememberDevice);
       onSignedIn();
     } catch {
       setErrorMsg('Network error. Please check your connection and try again.');
@@ -53,7 +63,7 @@ export function LoginScreen({ onSignedIn }: LoginScreenProps) {
             Loyalty Owner
           </h1>
           <p className="mt-1 text-sm text-[#6C766E]">
-            Sign in to approve scans and manage your counter.
+            Sign in with your shop&apos;s dedicated owner account.
           </p>
         </div>
 
@@ -107,6 +117,19 @@ export function LoginScreen({ onSignedIn }: LoginScreenProps) {
             </div>
           </div>
 
+          <label className="flex items-start gap-2.5 rounded-xl border border-[#DDE1DA] bg-[#F9FAF8] px-3 py-2.5 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={rememberDevice}
+              onChange={(e) => setRememberDeviceState(e.target.checked)}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-[#0F5A43]"
+            />
+            <span className="text-xs leading-snug text-[#475049]">
+              <strong className="block font-bold text-[#151916]">Keep me signed in on this device</strong>
+              Sign in once — uncheck if you want to log in every time you open the app.
+            </span>
+          </label>
+
           <button
             type="submit"
             disabled={loading}
@@ -127,7 +150,7 @@ export function LoginScreen({ onSignedIn }: LoginScreenProps) {
         </form>
 
         <p className="mt-5 text-center text-xs text-[#6C766E]">
-          Use your Supabase Auth owner account credentials.
+          Only the session token is stored locally — never your password.
         </p>
       </div>
     </div>

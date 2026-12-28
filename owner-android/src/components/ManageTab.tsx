@@ -13,11 +13,14 @@ import {
   Trash2,
   Unlock,
 } from 'lucide-react';
-import type {
-  BlockedClientRow,
-  RewardItem,
-  ServiceItem,
-  ShopSettings,
+import {
+  getRememberDevice,
+  saveOwnerEmail,
+  setRememberDevice,
+  type BlockedClientRow,
+  type RewardItem,
+  type ServiceItem,
+  type ShopSettings,
 } from '../lib/supabase';
 import { formatDateTime, formatPhoneDisplay, renderSmsMessage } from '../lib/format';
 
@@ -75,6 +78,7 @@ export function ManageTab({
   const [rewardBusyId, setRewardBusyId] = useState<string | null>(null);
   const [unblockingId, setUnblockingId] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
+  const [rememberDevice, setRememberDeviceState] = useState(() => getRememberDevice());
 
   useEffect(() => {
     setBrandName(settings.brand_name);
@@ -669,23 +673,43 @@ export function ManageTab({
       </section>
 
       {/* Account & Sign Out */}
-      <section className="panel-card flex flex-wrap items-center justify-between gap-3 rounded-[24px] p-5">
-        <div className="min-w-0">
-          <p className="text-[11px] font-bold tracking-wide text-[#6C766E] uppercase">
-            Signed In As
-          </p>
-          <p className="truncate text-sm font-bold text-[#151916]">{ownerEmail}</p>
+      <section className="panel-card space-y-3 rounded-[24px] p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold tracking-wide text-[#6C766E] uppercase">
+              Signed In As
+            </p>
+            <p className="truncate text-sm font-bold text-[#151916]">{ownerEmail}</p>
+          </div>
+
+          <button
+            type="button"
+            disabled={signingOut}
+            onClick={handleSignOutClick}
+            className="btn-secondary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#B42318] cursor-pointer"
+          >
+            {signingOut ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
+            <span>Sign Out</span>
+          </button>
         </div>
 
-        <button
-          type="button"
-          disabled={signingOut}
-          onClick={handleSignOutClick}
-          className="btn-secondary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#B42318] cursor-pointer"
-        >
-          {signingOut ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
-          <span>Sign Out</span>
-        </button>
+        <label className="flex items-start gap-2.5 rounded-xl border border-[#DDE1DA] bg-[#F9FAF8] px-3 py-2.5 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={rememberDevice}
+            onChange={(e) => {
+              const next = e.target.checked;
+              setRememberDeviceState(next);
+              setRememberDevice(next, true);
+              saveOwnerEmail(ownerEmail, next);
+            }}
+            className="mt-0.5 h-4 w-4 shrink-0 accent-[#0F5A43]"
+          />
+          <span className="text-xs leading-snug text-[#475049]">
+            <strong className="block font-bold text-[#151916]">Keep me signed in on this device</strong>
+            Leave checked for login-once access. Uncheck to require sign-in next time you reopen the app.
+          </span>
+        </label>
       </section>
     </div>
   );

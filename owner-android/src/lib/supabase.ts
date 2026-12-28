@@ -16,11 +16,132 @@ if (!isSupabaseConfigured) {
   );
 }
 
+const REMEMBER_DEVICE_KEY = 'loyalty_owner_remember_device';
+const SAVED_EMAIL_KEY = 'loyalty_owner_saved_email';
+
+function clearSupabaseKeys(store: Storage): void {
+  const keysToRemove: string[] = [];
+  for (let i = 0; i < store.length; i += 1) {
+    const k = store.key(i);
+    if (k && k.startsWith('sb-')) {
+      keysToRemove.push(k);
+    }
+  }
+  for (const k of keysToRemove) {
+    store.removeItem(k);
+  }
+}
+
+export function getRememberDevice(): boolean {
+  if (typeof window === 'undefined') return true;
+  try {
+    const val = window.localStorage.getItem(REMEMBER_DEVICE_KEY);
+    return val === null ? true : val === 'true';
+  } catch {
+    return true;
+  }
+}
+
+export function setRememberDevice(remember: boolean, migrateExisting = false): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const target = remember ? window.localStorage : window.sessionStorage;
+    const source = remember ? window.sessionStorage : window.localStorage;
+    if (migrateExisting) {
+      const keysToMove: string[] = [];
+      for (let i = 0; i < source.length; i += 1) {
+        const k = source.key(i);
+        if (k && k.startsWith('sb-')) {
+          keysToMove.push(k);
+        }
+      }
+      for (const k of keysToMove) {
+        const val = source.getItem(k);
+        if (val !== null) target.setItem(k, val);
+      }
+    }
+    window.localStorage.setItem(REMEMBER_DEVICE_KEY, String(remember));
+    clearSupabaseKeys(source);
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function getSavedOwnerEmail(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    return window.localStorage.getItem(SAVED_EMAIL_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function saveOwnerEmail(email: string, remember: boolean): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (remember && email.trim()) {
+      window.localStorage.setItem(SAVED_EMAIL_KEY, email.trim());
+    } else {
+      window.localStorage.removeItem(SAVED_EMAIL_KEY);
+    }
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+const adaptiveAuthStorage: Storage = {
+  get length() {
+    if (typeof window === 'undefined') return 0;
+    return (getRememberDevice() ? window.localStorage : window.sessionStorage).length;
+  },
+  clear() {
+    if (typeof window === 'undefined') return;
+    clearSupabaseKeys(window.localStorage);
+    clearSupabaseKeys(window.sessionStorage);
+  },
+  getItem(key: string) {
+    if (typeof window === 'undefined') return null;
+    try {
+      const store = getRememberDevice() ? window.localStorage : window.sessionStorage;
+      return store.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  key(index: number) {
+    if (typeof window === 'undefined') return null;
+    const store = getRememberDevice() ? window.localStorage : window.sessionStorage;
+    return store.key(index);
+  },
+  removeItem(key: string) {
+    if (typeof window === 'undefined') return;
+    try {
+      window.localStorage.removeItem(key);
+      window.sessionStorage.removeItem(key);
+    } catch {
+      // Ignore storage errors
+    }
+  },
+  setItem(key: string, value: string) {
+    if (typeof window === 'undefined') return;
+    try {
+      const remember = getRememberDevice();
+      const preferred = remember ? window.localStorage : window.sessionStorage;
+      const other = remember ? window.sessionStorage : window.localStorage;
+      other.removeItem(key);
+      preferred.setItem(key, value);
+    } catch {
+      // Ignore storage errors
+    }
+  },
+};
+
 export const supabase = createClient(
   supabaseUrl || 'https://placeholder.supabase.co',
   supabasePublishableKey || 'placeholder-key',
   {
     auth: {
+      storage: adaptiveAuthStorage,
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: false,
