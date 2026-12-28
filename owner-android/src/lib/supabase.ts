@@ -239,12 +239,45 @@ export interface RejectClaimResponse {
 
 export const DEFAULT_SHOP_SETTINGS: ShopSettings = {
   id: 1,
-  brand_name: 'My Loyalty Card',
-  tagline: 'Scan, collect stamps, earn rewards',
+  brand_name: 'CHABZ LAUNDRY SHOP',
+  tagline: 'Fresh, clean laundry — earn stamps every visit!',
   hours: 'Mon–Sun, 8:00 AM – 8:00 PM',
-  contact_number: '',
-  address: '',
-  services: [],
+  contact_number: '0926-725-6797',
+  address: 'Brgy. Tiniguiban, Puerto Princesa City',
+  services: [
+    { name: 'Full Service (min 8kg)', price: 180, unit: '8kg load' },
+    { name: 'Dry Service', price: 60, unit: 'load' },
+    { name: 'Detergent', price: 20, unit: 'pc' },
+    { name: 'Fabcon', price: 20, unit: 'pc' },
+    { name: 'Bleach', price: 20, unit: 'pc' },
+  ],
   sms_template: 'Hi {name}! {remaining} stamps na lang, may {next_reward} ka na sa {brand_name}. See you soon!',
   updated_at: new Date().toISOString(),
 };
+
+export const SAMPLE_LAUNDRY_REWARDS: Array<{
+  stamps_required: number;
+  title: string;
+  description: string;
+}> = [
+  {
+    stamps_required: 3,
+    title: 'Free Fold',
+    description: 'Complimentary neat folding on 1 regular load (up to 8kg)',
+  },
+  {
+    stamps_required: 5,
+    title: '₱50 Discount',
+    description: '₱50 off your next Full Service wash load',
+  },
+  {
+    stamps_required: 8,
+    title: 'Free Dry / Spin',
+    description: '1 free Dry Service or spin cycle on your visit',
+  },
+  {
+    stamps_required: 10,
+    title: 'Free Wash Load',
+    description: '1 free Full Service wash (min 8kg load)',
+  },
+];

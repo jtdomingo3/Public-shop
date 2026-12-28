@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { AlertCircle, Eye, EyeOff, Loader2, Lock, QrCode } from 'lucide-react';
+import { AlertCircle, Eye, EyeOff, Loader2, Lock } from 'lucide-react';
+import appLogo from '../assets/app-logo.png';
 import {
   getRememberDevice,
   getSavedOwnerEmail,
@@ -53,14 +54,11 @@ export function LoginScreen({ onSignedIn }: LoginScreenProps) {
     <div className="flex min-h-dvh flex-col items-center justify-center bg-[#F4F5F3] px-4 py-10">
       <div className="w-full max-w-sm">
         <div className="mb-6 text-center">
-          <div
-            className="mx-auto flex h-16 w-16 items-center justify-center rounded-[20px] shadow-md"
-            style={{ background: 'linear-gradient(145deg, #12664C 0%, #093B2C 100%)' }}
-          >
-            <QrCode className="h-8 w-8 text-[#F5B041]" />
+          <div className="mx-auto h-20 w-20 overflow-hidden rounded-[22px] shadow-lg ring-2 ring-[#0F5A43]/15">
+            <img src={appLogo} alt="Chabz Loyalty logo" className="h-full w-full object-cover" />
           </div>
           <h1 className="mt-4 font-display text-2xl font-extrabold tracking-tight text-[#151916]">
-            Loyalty Owner
+            Chabz Loyalty
           </h1>
           <p className="mt-1 text-sm text-[#6C766E]">
             Sign in with your shop&apos;s dedicated owner account.

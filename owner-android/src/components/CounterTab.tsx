@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import {
   Activity,
-  Award,
   Copy,
   Download,
   FileDown,
@@ -15,6 +14,7 @@ import {
   SunDim,
   X,
 } from 'lucide-react';
+import appLogo from '../assets/app-logo.png';
 import {
   publicSiteUrl,
   type CustomerWithBalance,
@@ -36,6 +36,7 @@ interface CounterTabProps {
   loading: boolean;
   onRotateQr: () => Promise<void>;
   onVoidEntry: (entry: StampLedgerRow) => Promise<void>;
+  onOpenRewards: () => void;
   onNotify: (msg: string, isError?: boolean) => void;
 }
 
@@ -53,6 +54,7 @@ export function CounterTab({
   loading,
   onRotateQr,
   onVoidEntry,
+  onOpenRewards,
   onNotify,
 }: CounterTabProps) {
   const [qrDataUrl, setQrDataUrl] = useState('');
@@ -319,6 +321,51 @@ export function CounterTab({
         </div>
       </section>
 
+      {/* Active Rewards Quick Summary + Edit Button */}
+      <section className="panel-card rounded-[24px] p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FEF6E6] text-[#B54708]">
+              <Gift className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <h3 className="font-display text-sm font-extrabold text-[#151916]">
+                Active Rewards ({activeRewards.length})
+              </h3>
+              <p className="truncate text-[11px] text-[#6C766E]">
+                {activeRewards.length > 0
+                  ? 'Visible on customer cards & counter poster'
+                  : 'No rewards set yet — add milestones now'}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onOpenRewards}
+            className="btn-secondary shrink-0 rounded-xl px-3 py-2 text-xs font-bold text-[#0F5A43] cursor-pointer"
+          >
+            Edit Rewards
+          </button>
+        </div>
+
+        {activeRewards.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {activeRewards.map((r) => (
+              <span
+                key={r.id}
+                className="inline-flex items-center gap-1 rounded-full border border-[#F5B041]/55 bg-[#FEF6E6] px-2.5 py-1 text-[11px] font-semibold text-[#151916]"
+              >
+                <span className="tabular-nums font-extrabold text-[#B54708]">
+                  {r.stamps_required}
+                </span>
+                <span>{r.title}</span>
+              </span>
+            ))}
+          </div>
+        )}
+      </section>
+
       {/* Today's Activity Feed */}
       <section className="panel-card rounded-[24px] p-5">
         <div className="flex items-center justify-between gap-3">
@@ -470,9 +517,11 @@ export function CounterTab({
                   className="px-6 pt-6 pb-5 text-white"
                   style={{ background: 'linear-gradient(145deg, #116249 0%, #093B2C 100%)' }}
                 >
-                  <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F5B041]/20 ring-1 ring-[#F5B041]/60">
-                    <Award className="h-6 w-6 text-[#F5B041]" />
-                  </div>
+                  <img
+                    src={appLogo}
+                    alt=""
+                    className="mx-auto h-14 w-14 rounded-2xl object-cover shadow-md ring-1 ring-[#F5B041]/55"
+                  />
                   <h4 className="mt-2.5 font-display text-2xl font-extrabold tracking-tight">
                     {settings.brand_name}
                   </h4>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="waveFront" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#E4F7EF" />
+    </linearGradient>
+    <linearGradient id="waveBack" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7CD4B5" />
+      <stop offset="100%" stop-color="#BCECD9" />
+    </linearGradient>
+    <linearGradient id="starGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFE08C" />
+      <stop offset="55%" stop-color="#F5B041" />
+      <stop offset="100%" stop-color="#D48414" />
+    </linearGradient>
+    <clipPath id="drumInner">
+      <circle cx="512" cy="534" r="184" />
+    </clipPath>
+  </defs>
+
+  <!-- Transparent safe-zone emblem scaled to ~56% for Android adaptive icon & Android 12 splash mask -->
+  <g transform="translate(512 512) scale(0.82) translate(-512 -512)">
+    <circle cx="512" cy="534" r="296" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="6" stroke-dasharray="14 26" />
+    <circle cx="512" cy="534" r="236" fill="none" stroke="#FFFFFF" stroke-width="36" />
+    <circle cx="512" cy="534" r="184" fill="#0B4332" />
+
+    <g clip-path="url(#drumInner)">
+      <path d="M292 520 C362 456, 442 456, 512 520 C582 584, 662 584, 732 520 L732 760 L292 760 Z" fill="url(#waveBack)" />
+      <path d="M292 574 C368 634, 444 634, 516 570 C588 506, 664 506, 732 566 L732 760 L292 760 Z" fill="url(#waveFront)" />
+      <circle cx="436" cy="454" r="24" fill="#FFFFFF" fill-opacity="0.94" />
+      <circle cx="390" cy="500" r="13" fill="#BCECD9" fill-opacity="0.94" />
+    </g>
+
+    <path d="M694 252
+             Q706 346 798 358
+             Q706 370 694 464
+             Q682 370 590 358
+             Q682 346 694 252 Z"
+          fill="#0F5A43" stroke="#0F5A43" stroke-width="26" stroke-linejoin="round" />
+    <path d="M694 252
+             Q706 346 798 358
+             Q706 370 694 464
+             Q682 370 590 358
+             Q682 346 694 252 Z"
+          fill="url(#starGold)" />
+
+    <circle cx="786" cy="272" r="16" fill="#FFE08C" />
+    <circle cx="602" cy="284" r="10" fill="#FFE08C" fill-opacity="0.9" />
+  </g>
+</svg>

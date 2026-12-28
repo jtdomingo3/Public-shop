@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import {
   ArrowDown,
   ArrowUp,
+  ChevronRight,
   Gift,
   Loader2,
   LogOut,
@@ -32,9 +33,7 @@ interface ManageTabProps {
   rewards: RewardItem[];
   blockedClients: BlockedClientRow[];
   onSaveSettings: (patch: Partial<ShopSettings>) => Promise<boolean>;
-  onAddReward: (reward: { stamps_required: number; title: string; description: string }) => Promise<boolean>;
-  onUpdateReward: (id: string, patch: Partial<RewardItem>) => Promise<boolean>;
-  onDeleteReward: (id: string) => Promise<boolean>;
+  onOpenRewards: () => void;
   onUnblockClient: (id: string) => Promise<boolean>;
   onSignOut: () => Promise<void>;
 }
@@ -45,9 +44,7 @@ export function ManageTab({
   rewards,
   blockedClients,
   onSaveSettings,
-  onAddReward,
-  onUpdateReward,
-  onDeleteReward,
+  onOpenRewards,
   onUnblockClient,
   onSignOut,
 }: ManageTabProps) {
@@ -64,18 +61,6 @@ export function ManageTab({
   const [services, setServices] = useState<ServiceItem[]>(settings.services || []);
   const [savingServices, setSavingServices] = useState(false);
 
-  // Add reward state
-  const [newStamps, setNewStamps] = useState(10);
-  const [newTitle, setNewTitle] = useState('');
-  const [newDesc, setNewDesc] = useState('');
-  const [addingReward, setAddingReward] = useState(false);
-  const [editingRewardId, setEditingRewardId] = useState<string | null>(null);
-  const [editRewardDraft, setEditRewardDraft] = useState<{
-    stamps_required: number;
-    title: string;
-    description: string;
-  }>({ stamps_required: 10, title: '', description: '' });
-  const [rewardBusyId, setRewardBusyId] = useState<string | null>(null);
   const [unblockingId, setUnblockingId] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
   const [rememberDevice, setRememberDeviceState] = useState(() => getRememberDevice());
@@ -149,68 +134,6 @@ export function ManageTab({
     }
   };
 
-  const handleCreateReward = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!newTitle.trim()) return;
-    setAddingReward(true);
-    try {
-      const ok = await onAddReward({
-        stamps_required: Math.max(1, Math.floor(newStamps)),
-        title: newTitle.trim(),
-        description: newDesc.trim(),
-      });
-      if (ok) {
-        setNewTitle('');
-        setNewDesc('');
-        setNewStamps(10);
-      }
-    } finally {
-      setAddingReward(false);
-    }
-  };
-
-  const startEditReward = (r: RewardItem) => {
-    setEditingRewardId(r.id);
-    setEditRewardDraft({
-      stamps_required: r.stamps_required,
-      title: r.title,
-      description: r.description || '',
-    });
-  };
-
-  const saveEditReward = async (id: string) => {
-    if (!editRewardDraft.title.trim()) return;
-    setRewardBusyId(id);
-    try {
-      const ok = await onUpdateReward(id, {
-        stamps_required: Math.max(1, Math.floor(editRewardDraft.stamps_required)),
-        title: editRewardDraft.title.trim(),
-        description: editRewardDraft.description.trim() || null,
-      });
-      if (ok) setEditingRewardId(null);
-    } finally {
-      setRewardBusyId(null);
-    }
-  };
-
-  const toggleRewardActive = async (r: RewardItem) => {
-    setRewardBusyId(r.id);
-    try {
-      await onUpdateReward(r.id, { is_active: !r.is_active });
-    } finally {
-      setRewardBusyId(null);
-    }
-  };
-
-  const handleDeleteReward = async (id: string) => {
-    setRewardBusyId(id);
-    try {
-      await onDeleteReward(id);
-    } finally {
-      setRewardBusyId(null);
-    }
-  };
-
   const handleUnblock = async (id: string) => {
     setUnblockingId(id);
     try {
@@ -229,7 +152,7 @@ export function ManageTab({
     }
   };
 
-  const sortedRewards = [...rewards].sort((a, b) => a.stamps_required - b.stamps_required);
+  const activeRewardCount = rewards.filter((r) => r.is_active).length;
 
   const previewText = renderSmsMessage(smsTemplate, {
     name: 'Maria Santos',
@@ -443,177 +366,27 @@ export function ManageTab({
         </button>
       </section>
 
-      {/* Rewards Editor */}
-      <section className="panel-card rounded-[24px] p-5 space-y-4">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FEF6E6] text-[#B54708]">
-            <Gift className="h-4 w-4" />
+      {/* Rewards Shortcut Card (dedicated Rewards tab) */}
+      <button
+        type="button"
+        onClick={onOpenRewards}
+        className="panel-card flex w-full items-center justify-between gap-3 rounded-[24px] p-5 text-left transition hover:border-[#0F5A43] cursor-pointer"
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FEF6E6] text-[#B54708]">
+            <Gift className="h-5 w-5" />
           </span>
-          <div>
-            <h2 className="font-display text-base font-extrabold text-[#151916]">Rewards</h2>
-            <p className="text-xs text-[#6C766E]">Define stamp milestones customers can redeem.</p>
+          <div className="min-w-0">
+            <h2 className="font-display text-base font-extrabold text-[#151916]">
+              Reward Milestones
+            </h2>
+            <p className="text-xs text-[#6C766E]">
+              {activeRewardCount} active {activeRewardCount === 1 ? 'reward' : 'rewards'} — tap to add or edit Free Wash, Discount, Free Fold &amp; more.
+            </p>
           </div>
         </div>
-
-        <form onSubmit={handleCreateReward} className="rounded-2xl border border-[#DDE1DA] bg-[#F9FAF8] p-3.5 space-y-2.5">
-          <div className="text-[11px] font-bold tracking-wide text-[#475049] uppercase">
-            Add New Reward
-          </div>
-          <div className="grid grid-cols-[90px_1fr] gap-2">
-            <input
-              type="number"
-              min={1}
-              required
-              placeholder="Stamps"
-              value={newStamps}
-              onChange={(e) => setNewStamps(parseInt(e.target.value, 10) || 1)}
-              className="rounded-xl border border-[#C2C8BE] bg-white px-3 py-2 text-center tabular-nums text-sm font-bold text-[#151916] focus:border-[#0F5A43] focus:outline-none"
-            />
-            <input
-              type="text"
-              required
-              placeholder="Reward title (e.g. Free 1 Load Wash)"
-              value={newTitle}
-              onChange={(e) => setNewTitle(e.target.value)}
-              className="rounded-xl border border-[#C2C8BE] bg-white px-3 py-2 text-sm text-[#151916] focus:border-[#0F5A43] focus:outline-none"
-            />
-          </div>
-          <input
-            type="text"
-            placeholder="Description (optional)"
-            value={newDesc}
-            onChange={(e) => setNewDesc(e.target.value)}
-            className="w-full rounded-xl border border-[#C2C8BE] bg-white px-3 py-2 text-sm text-[#151916] focus:border-[#0F5A43] focus:outline-none"
-          />
-          <button
-            type="submit"
-            disabled={addingReward}
-            className="btn-primary flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold cursor-pointer"
-          >
-            {addingReward ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
-            <span>Add Reward</span>
-          </button>
-        </form>
-
-        {sortedRewards.length === 0 ? (
-          <p className="text-center text-xs text-[#6C766E]">No rewards configured yet.</p>
-        ) : (
-          <ul className="space-y-2.5">
-            {sortedRewards.map((r) => {
-              const isEditing = editingRewardId === r.id;
-              return (
-                <li key={r.id} className="rounded-2xl border border-[#DDE1DA] bg-white p-3.5">
-                  {isEditing ? (
-                    <div className="space-y-2">
-                      <div className="grid grid-cols-[84px_1fr] gap-2">
-                        <input
-                          type="number"
-                          min={1}
-                          value={editRewardDraft.stamps_required}
-                          onChange={(e) =>
-                            setEditRewardDraft((prev) => ({
-                              ...prev,
-                              stamps_required: parseInt(e.target.value, 10) || 1,
-                            }))
-                          }
-                          className="rounded-xl border border-[#C2C8BE] px-2.5 py-2 text-center tabular-nums text-sm font-bold"
-                        />
-                        <input
-                          type="text"
-                          value={editRewardDraft.title}
-                          onChange={(e) =>
-                            setEditRewardDraft((prev) => ({ ...prev, title: e.target.value }))
-                          }
-                          className="rounded-xl border border-[#C2C8BE] px-3 py-2 text-sm"
-                        />
-                      </div>
-                      <input
-                        type="text"
-                        placeholder="Description"
-                        value={editRewardDraft.description}
-                        onChange={(e) =>
-                          setEditRewardDraft((prev) => ({ ...prev, description: e.target.value }))
-                        }
-                        className="w-full rounded-xl border border-[#C2C8BE] px-3 py-2 text-sm"
-                      />
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setEditingRewardId(null)}
-                          className="btn-secondary flex-1 rounded-xl py-2 text-xs font-bold cursor-pointer"
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          type="button"
-                          disabled={rewardBusyId === r.id}
-                          onClick={() => saveEditReward(r.id)}
-                          className="btn-primary flex-1 rounded-xl py-2 text-xs font-bold cursor-pointer"
-                        >
-                          Save
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="flex min-w-0 items-start gap-3">
-                        <span
-                          className={`tabular-nums flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-display text-sm font-extrabold ${
-                            r.is_active
-                              ? 'bg-[#E6F2ED] text-[#0F5A43]'
-                              : 'bg-[#ECEEE9] text-[#6C766E]'
-                          }`}
-                        >
-                          {r.stamps_required}
-                        </span>
-                        <div className="min-w-0">
-                          <div className="font-display text-sm font-bold text-[#151916]">
-                            {r.title}
-                          </div>
-                          {r.description && (
-                            <p className="text-xs text-[#6C766E]">{r.description}</p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="flex shrink-0 items-center gap-1.5">
-                        <button
-                          type="button"
-                          disabled={rewardBusyId === r.id}
-                          onClick={() => toggleRewardActive(r)}
-                          className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold cursor-pointer ${
-                            r.is_active
-                              ? 'bg-[#E6F2ED] text-[#0F5A43]'
-                              : 'bg-[#ECEEE9] text-[#6C766E]'
-                          }`}
-                        >
-                          {r.is_active ? 'Active' : 'Paused'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => startEditReward(r)}
-                          className="rounded-lg border border-[#C2C8BE] px-2.5 py-1.5 text-[11px] font-bold text-[#475049] cursor-pointer"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          aria-label="Delete reward"
-                          disabled={rewardBusyId === r.id}
-                          onClick={() => handleDeleteReward(r.id)}
-                          className="rounded-lg border border-red-200 bg-[#FEF3F2] p-1.5 text-[#B42318] cursor-pointer"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
+        <ChevronRight className="h-5 w-5 shrink-0 text-[#0F5A43]" />
+      </button>
 
       {/* Blocked Clients */}
       <section className="panel-card rounded-[24px] p-5 space-y-3">

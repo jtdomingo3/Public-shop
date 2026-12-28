@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js';
 import {
   AlertCircle,
   CheckCircle2,
+  Gift,
   Loader2,
   MessageSquareText,
   QrCode,
@@ -11,8 +12,10 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
+import appLogo from './assets/app-logo.png';
 import {
   DEFAULT_SHOP_SETTINGS,
+  SAMPLE_LAUNDRY_REWARDS,
   isSupabaseConfigured,
   supabase,
   type BlockedClientRow,
@@ -29,10 +32,11 @@ import { LoginScreen } from './components/LoginScreen';
 import { ApprovalQueue } from './components/ApprovalQueue';
 import { CounterTab } from './components/CounterTab';
 import { CustomersTab } from './components/CustomersTab';
+import { RewardsTab } from './components/RewardsTab';
 import { SmsQueueTab } from './components/SmsQueueTab';
 import { ManageTab } from './components/ManageTab';
 
-type TabKey = 'counter' | 'customers' | 'sms' | 'manage';
+type TabKey = 'counter' | 'customers' | 'rewards' | 'sms' | 'manage';
 
 interface ToastState {
   id: number;
@@ -468,6 +472,25 @@ export default function App() {
     return true;
   };
 
+  const handleLoadSampleRewards = async (): Promise<boolean> => {
+    const rows = SAMPLE_LAUNDRY_REWARDS.map((r) => ({
+      stamps_required: r.stamps_required,
+      title: r.title,
+      description: r.description,
+      is_active: true,
+    }));
+    const { data, error } = await supabase.from('rewards').insert(rows).select('*');
+    if (error || !Array.isArray(data)) {
+      showToast(error?.message || 'Could not load sample rewards.', true);
+      return false;
+    }
+    setRewards((prev) =>
+      [...prev, ...(data as RewardItem[])].sort((a, b) => a.stamps_required - b.stamps_required),
+    );
+    showToast(`Loaded ${data.length} sample laundry rewards.`);
+    return true;
+  };
+
   const handleUnblockClient = async (id: string): Promise<boolean> => {
     const { error } = await supabase.from('blocked_clients').delete().eq('id', id);
     if (error) {
@@ -509,8 +532,20 @@ export default function App() {
 
   if (!authReady) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-[#F4F5F3]">
-        <Loader2 className="h-7 w-7 animate-spin text-[#0F5A43]" />
+      <div
+        className="flex min-h-dvh flex-col items-center justify-center px-6 text-center text-white"
+        style={{ background: 'linear-gradient(155deg, #146E52 0%, #0F5A43 52%, #073124 100%)' }}
+      >
+        <div className="h-24 w-24 overflow-hidden rounded-[26px] shadow-2xl ring-2 ring-[#F5B041]/45">
+          <img src={appLogo} alt="Chabz Loyalty" className="h-full w-full object-cover" />
+        </div>
+        <h1 className="mt-5 font-display text-2xl font-extrabold tracking-tight">
+          {settings.brand_name}
+        </h1>
+        <p className="mt-1 text-xs font-medium text-emerald-100/80">
+          Owner Counter &amp; Loyalty Console
+        </p>
+        <Loader2 className="mt-6 h-5 w-5 animate-spin text-[#F5B041]" />
       </div>
     );
   }
@@ -520,9 +555,10 @@ export default function App() {
   }
 
   const tabs: Array<{ key: TabKey; label: string; icon: typeof QrCode }> = [
-    { key: 'counter', label: 'Counter QR', icon: QrCode },
+    { key: 'counter', label: 'Counter', icon: QrCode },
     { key: 'customers', label: 'Customers', icon: Users },
-    { key: 'sms', label: 'SMS Queue', icon: MessageSquareText },
+    { key: 'rewards', label: 'Rewards', icon: Gift },
+    { key: 'sms', label: 'SMS', icon: MessageSquareText },
     { key: 'manage', label: 'Manage', icon: Settings },
   ];
 
@@ -532,12 +568,11 @@ export default function App() {
       <header className="safe-pt sticky top-0 z-40 border-b border-[#093B2C] bg-[#0F5A43] text-white shadow-sm">
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-3 px-4">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
-              style={{ background: 'rgba(245, 176, 65, 0.22)', border: '1px solid rgba(245, 176, 65, 0.45)' }}
-            >
-              <QrCode className="h-4 w-4 text-[#F5B041]" />
-            </span>
+            <img
+              src={appLogo}
+              alt=""
+              className="h-8 w-8 shrink-0 rounded-lg object-cover ring-1 ring-[#F5B041]/50"
+            />
             <div className="min-w-0">
               <h1 className="truncate font-display text-[15px] leading-tight font-extrabold">
                 {settings.brand_name}
@@ -595,6 +630,7 @@ export default function App() {
             loading={loadingData}
             onRotateQr={handleRotateQr}
             onVoidEntry={handleVoidEntry}
+            onOpenRewards={() => setActiveTab('rewards')}
             onNotify={showToast}
           />
         )}
@@ -605,6 +641,16 @@ export default function App() {
             rewards={rewards}
             onManualStamp={handleManualStamp}
             onRedeemReward={handleRedeemReward}
+          />
+        )}
+
+        {activeTab === 'rewards' && (
+          <RewardsTab
+            rewards={rewards}
+            onAddReward={handleAddReward}
+            onUpdateReward={handleUpdateReward}
+            onDeleteReward={handleDeleteReward}
+            onLoadSampleRewards={handleLoadSampleRewards}
           />
         )}
 
@@ -624,9 +670,7 @@ export default function App() {
             rewards={rewards}
             blockedClients={blockedClients}
             onSaveSettings={handleSaveSettings}
-            onAddReward={handleAddReward}
-            onUpdateReward={handleUpdateReward}
-            onDeleteReward={handleDeleteReward}
+            onOpenRewards={() => setActiveTab('rewards')}
             onUnblockClient={handleUnblockClient}
             onSignOut={handleSignOut}
           />
@@ -666,7 +710,7 @@ export default function App() {
         aria-label="Owner dashboard navigation"
         className="safe-pb fixed right-0 bottom-0 left-0 z-40 border-t border-[#DDE1DA] bg-white/95 backdrop-blur-md"
       >
-        <div className="mx-auto grid max-w-3xl grid-cols-4 px-1 pt-1.5 pb-1">
+        <div className="mx-auto grid max-w-3xl grid-cols-5 px-0.5 pt-1.5 pb-1">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.key;
@@ -675,12 +719,12 @@ export default function App() {
                 key={tab.key}
                 type="button"
                 onClick={() => setActiveTab(tab.key)}
-                className={`flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-bold transition cursor-pointer ${
+                className={`flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[10.5px] font-bold transition cursor-pointer ${
                   active ? 'text-[#0F5A43]' : 'text-[#6C766E] hover:text-[#151916]'
                 }`}
               >
                 <span
-                  className={`flex h-7 w-11 items-center justify-center rounded-full transition ${
+                  className={`flex h-7 w-10 items-center justify-center rounded-full transition ${
                     active ? 'bg-[#E6F2ED]' : ''
                   }`}
                 >

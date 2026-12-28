@@ -13,6 +13,7 @@ import type { CustomerWithBalance, RewardItem } from '../lib/supabase';
 import {
   formatDateTime,
   formatPhoneDisplay,
+  getNextRewardInfo,
   isValidPhMobile,
   normalizePhone,
 } from '../lib/format';
@@ -192,7 +193,8 @@ export function CustomersTab({
         ) : (
           <ul className="mt-4 divide-y divide-[#DDE1DA]">
             {filtered.map((cust) => {
-              const hasEligible = activeRewards.some((r) => r.stamps_required <= cust.balance);
+              const rewardInfo = getNextRewardInfo(cust.balance, activeRewards);
+              const hasEligible = rewardInfo.unlockedReward !== null;
               return (
                 <li key={cust.id} className="flex flex-col gap-3 py-3.5 first:pt-1 last:pb-1 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex min-w-0 items-center gap-3">
@@ -215,8 +217,17 @@ export function CustomersTab({
                       <div className="font-mono text-xs text-[#475049]">
                         {formatPhoneDisplay(cust.phone)}
                       </div>
-                      <div className="text-[11px] text-[#6C766E]">
-                        Last visit: {formatDateTime(cust.last_visit_at)}
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#6C766E]">
+                        <span>Last visit: {formatDateTime(cust.last_visit_at)}</span>
+                        {rewardInfo.unlockedReward ? (
+                          <span className="rounded-full bg-[#FEF6E6] px-2 py-0.5 text-[10px] font-bold text-[#B54708]">
+                            Ready: {rewardInfo.unlockedReward.title}
+                          </span>
+                        ) : rewardInfo.nextReward ? (
+                          <span className="rounded-full bg-[#E6F2ED] px-2 py-0.5 text-[10px] font-bold text-[#0F5A43]">
+                            Next: {rewardInfo.nextReward.title} ({rewardInfo.remaining} more)
+                          </span>
+                        ) : null}
                       </div>
                     </div>
                   </div>

@@ -11,6 +11,7 @@ import {
   ShieldAlert,
   Sparkles,
 } from 'lucide-react';
+import appLogo from '../assets/app-logo.png';
 import {
   supabase,
   type CheckClaimStatusResponse,
@@ -290,9 +291,11 @@ export function ClaimView({ token, settings, rewards, onGoHome }: ClaimViewProps
         </button>
 
         <div className="flex min-w-0 items-center gap-2">
-          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#0F5A43] text-[#F5B041]">
-            <Award className="h-4 w-4" />
-          </span>
+          <img
+            src={appLogo}
+            alt=""
+            className="h-7 w-7 shrink-0 rounded-lg object-cover ring-1 ring-[#0F5A43]/20"
+          />
           <span className="truncate font-display text-sm font-extrabold text-[#1B1917]">
             {settings.brand_name}
           </span>

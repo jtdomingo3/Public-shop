@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import {
   AlertCircle,
-  Award,
   CheckCircle2,
   Clock,
   Gift,
@@ -14,6 +13,7 @@ import {
   Sparkles,
   UserRound,
 } from 'lucide-react';
+import appLogo from '../assets/app-logo.png';
 import { supabase, type CheckCustomerStatusResponse, type RewardItem, type ShopSettings } from '../lib/supabase';
 import {
   formatDateTime,
@@ -106,12 +106,11 @@ export function HomeView({ settings, rewards, loadingMeta, metaError }: HomeView
           style={{ background: 'radial-gradient(circle, rgba(245, 176, 65, 0.28), transparent 70%)' }}
         />
         <div className="relative flex items-start gap-3.5">
-          <div
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
-            style={{ background: 'rgba(245, 176, 65, 0.2)', border: '1px solid rgba(245, 176, 65, 0.4)' }}
-          >
-            <Award className="h-6 w-6 text-[#F5B041]" />
-          </div>
+          <img
+            src={appLogo}
+            alt={settings.brand_name}
+            className="h-13 w-13 shrink-0 rounded-2xl object-cover shadow-md ring-1 ring-[#F5B041]/45"
+          />
           <div className="min-w-0">
             <p className="text-[11px] font-semibold tracking-[0.14em] text-[#F5B041] uppercase">
               Digital Loyalty Card

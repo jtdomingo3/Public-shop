@@ -79,12 +79,18 @@ export interface CheckCustomerStatusResponse {
 
 export const DEFAULT_SHOP_SETTINGS: ShopSettings = {
   id: 1,
-  brand_name: 'My Loyalty Card',
-  tagline: 'Scan, collect stamps, earn rewards',
+  brand_name: 'CHABZ LAUNDRY SHOP',
+  tagline: 'Fresh, clean laundry — earn stamps every visit!',
   hours: 'Mon–Sun, 8:00 AM – 8:00 PM',
-  contact_number: '',
-  address: '',
-  services: [],
-  sms_template: 'Hi {name}! {remaining} stamps left until {next_reward} at {brand_name}.',
+  contact_number: '0926-725-6797',
+  address: 'Brgy. Tiniguiban, Puerto Princesa City',
+  services: [
+    { name: 'Full Service (min 8kg)', price: 180, unit: '8kg load' },
+    { name: 'Dry Service', price: 60, unit: 'load' },
+    { name: 'Detergent', price: 20, unit: 'pc' },
+    { name: 'Fabcon', price: 20, unit: 'pc' },
+    { name: 'Bleach', price: 20, unit: 'pc' },
+  ],
+  sms_template: 'Hi {name}! {remaining} stamps na lang, may {next_reward} ka na sa {brand_name}. See you soon!',
   updated_at: new Date().toISOString(),
 };

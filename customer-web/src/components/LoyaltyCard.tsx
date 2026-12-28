@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { Award, Check, Download, FileDown, Gift, Loader2, Sparkles, Star } from 'lucide-react';
+import { Check, Download, FileDown, Gift, Loader2, Sparkles, Star } from 'lucide-react';
+import appLogo from '../assets/app-logo.png';
 import type { RewardItem } from '../lib/supabase';
 import { publicSiteUrl } from '../lib/supabase';
 import { formatDateTime, formatPhoneDisplay, sanitizeFilename } from '../lib/identity';
@@ -53,19 +54,20 @@ const LoyaltyCardVisual = forwardRef<HTMLDivElement, InnerCardProps>(function Lo
       <div className="px-5 pt-5 pb-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span
-                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
-                style={{ background: 'rgba(245, 176, 65, 0.2)', border: '1px solid rgba(245, 176, 65, 0.45)' }}
-              >
-                <Award className="h-4 w-4 text-[#F5B041]" />
-              </span>
-              <span className="truncate font-display text-[17px] font-extrabold tracking-tight text-white">
+            <div className="flex items-center gap-2.5">
+              <img
+                src={appLogo}
+                alt=""
+                className="h-8 w-8 shrink-0 rounded-lg object-cover ring-1 ring-[#F5B041]/50"
+              />
+              <span className="font-display text-[16px] leading-tight font-extrabold tracking-tight text-white">
                 {brandName}
               </span>
             </div>
             {tagline && (
-              <p className="mt-1 truncate text-[11px] font-medium text-emerald-100/80">{tagline}</p>
+              <p className="mt-1 text-[11px] leading-snug font-medium text-emerald-100/85">
+                {tagline}
+              </p>
             )}
           </div>
 
@@ -179,6 +181,42 @@ const LoyaltyCardVisual = forwardRef<HTMLDivElement, InnerCardProps>(function Lo
             </span>
           )}
         </div>
+        {/* Reward milestone roadmap pills on card (so saved PNG/PDF shows upcoming perks) */}
+        {sortedRewards.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {sortedRewards.slice(0, 6).map((reward) => {
+              const reached = safeStamps >= reward.stamps_required;
+              const isNext = nextReward?.id === reward.id;
+              return (
+                <div
+                  key={reward.id}
+                  className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                  style={
+                    reached
+                      ? {
+                          background: '#F5B041',
+                          color: '#093B2C',
+                        }
+                      : isNext
+                        ? {
+                            background: 'rgba(245, 176, 65, 0.18)',
+                            color: '#FBD37A',
+                            border: '1px solid rgba(245, 176, 65, 0.55)',
+                          }
+                        : {
+                            background: 'rgba(255, 255, 255, 0.08)',
+                            color: 'rgba(236, 253, 245, 0.85)',
+                            border: '1px solid rgba(255, 255, 255, 0.14)',
+                          }
+                  }
+                >
+                  <span className="tabular-nums font-extrabold">{reward.stamps_required}</span>
+                  <span>{reward.title}</span>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Perforated ticket divider */}
@@ -188,7 +226,8 @@ const LoyaltyCardVisual = forwardRef<HTMLDivElement, InnerCardProps>(function Lo
           style={{
             position: 'absolute',
             left: '-8px',
-            top: '-8px',
+            top: '0px',
+            transform: 'translateY(-50%)',
             background: '#F7F4EE',
           }}
         />
@@ -197,7 +236,8 @@ const LoyaltyCardVisual = forwardRef<HTMLDivElement, InnerCardProps>(function Lo
           style={{
             position: 'absolute',
             right: '-8px',
-            top: '-8px',
+            top: '0px',
+            transform: 'translateY(-50%)',
             background: '#F7F4EE',
           }}
         />
