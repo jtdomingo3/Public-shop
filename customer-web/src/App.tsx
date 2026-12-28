@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { Loader2 } from 'lucide-react';
 import {
   DEFAULT_SHOP_SETTINGS,
   isSupabaseConfigured,
@@ -9,12 +10,16 @@ import {
 import { HomeView } from './components/HomeView';
 import { ClaimView } from './components/ClaimView';
 
+const OwnerPortal = lazy(() => import('./owner/OwnerPortal'));
+
 function parseRoute() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
   const params = new URLSearchParams(window.location.search);
-  const isClaim = path === '/claim';
-  const token = (params.get('t') || '').trim();
-  return { isClaim, token };
+  return {
+    isClaim: path === '/claim',
+    isOwner: path === '/owner',
+    token: (params.get('t') || '').trim(),
+  };
 }
 
 export default function App() {
@@ -60,7 +65,9 @@ export default function App() {
           services: Array.isArray(raw.services) ? raw.services : [],
         };
         setSettings(merged);
-        document.title = merged.brand_name ? `${merged.brand_name} — Loyalty Card` : 'Digital Loyalty Card';
+        document.title = merged.brand_name
+          ? `${merged.brand_name} — Loyalty Card`
+          : 'Digital Loyalty Card';
       }
 
       if (!rewardsRes.error && Array.isArray(rewardsRes.data)) {
@@ -74,13 +81,30 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (route.isOwner) return;
     void loadShopData();
-  }, [loadShopData]);
+  }, [loadShopData, route.isOwner]);
 
-  const navigateHome = () => {
-    window.history.pushState({}, '', '/');
+  const navigateTo = (target: string) => {
+    window.history.pushState({}, '', target);
     setRoute(parseRoute());
+    window.scrollTo({ top: 0 });
   };
+
+  // Dedicated Owner Web Portal (/owner) — never linked from /claim QR scans
+  if (route.isOwner) {
+    return (
+      <Suspense
+        fallback={
+          <div className="flex min-h-dvh items-center justify-center bg-[#F0F6FC]">
+            <Loader2 className="h-7 w-7 animate-spin text-[#0B5CAD]" />
+          </div>
+        }
+      >
+        <OwnerPortal onBackToSite={() => navigateTo('/')} />
+      </Suspense>
+    );
+  }
 
   if (route.isClaim) {
     return (
@@ -89,7 +113,7 @@ export default function App() {
           token={route.token}
           settings={settings}
           rewards={rewards}
-          onGoHome={navigateHome}
+          onGoHome={() => navigateTo('/')}
         />
       </main>
     );
@@ -102,6 +126,7 @@ export default function App() {
         rewards={rewards}
         loadingMeta={loadingMeta}
         metaError={metaError}
+        onOpenOwner={() => navigateTo('/owner')}
       />
     </main>
   );

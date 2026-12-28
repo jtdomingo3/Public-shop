@@ -5,6 +5,7 @@ import {
   Clock,
   Gift,
   Loader2,
+  Lock,
   MapPin,
   MessageSquare,
   Phone,
@@ -30,9 +31,10 @@ interface HomeViewProps {
   rewards: RewardItem[];
   loadingMeta: boolean;
   metaError: string | null;
+  onOpenOwner: () => void;
 }
 
-export function HomeView({ settings, rewards, loadingMeta, metaError }: HomeViewProps) {
+export function HomeView({ settings, rewards, loadingMeta, metaError, onOpenOwner }: HomeViewProps) {
   const initialProfile = getSavedProfile();
   const [phoneInput, setPhoneInput] = useState(initialProfile.phone);
   const [searching, setSearching] = useState(false);
@@ -98,66 +100,90 @@ export function HomeView({ settings, rewards, loadingMeta, metaError }: HomeView
   };
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 pt-5 pb-14 sm:px-6">
-      {/* Shop Header Card */}
-      <header className="relative overflow-hidden rounded-[26px] p-6 text-white shadow-sm" style={{ background: 'linear-gradient(140deg, #1676D4 0%, #0A4E94 60%, #052B57 100%)' }}>
+    <div className="mx-auto w-full max-w-6xl px-4 pt-5 pb-14 sm:px-6 lg:px-8 lg:pt-8 lg:pb-16">
+      {/* Desktop Top Utility Bar with Owner Login (never rendered on /claim QR scans) */}
+      <div className="mb-3 hidden items-center justify-between md:flex">
+        <div className="flex items-center gap-2 text-xs font-semibold text-[#647D99]">
+          <span className="inline-block h-2 w-2 rounded-full bg-[#0E7C5A]" />
+          <span>Live Digital Loyalty &amp; Rewards Portal</span>
+        </div>
+        <button
+          type="button"
+          onClick={onOpenOwner}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#B6CBE2] bg-white px-3.5 py-2 text-xs font-bold text-[#0B5CAD] shadow-xs transition hover:border-[#0B5CAD] hover:bg-[#EAF3FC] cursor-pointer"
+        >
+          <Lock className="h-3.5 w-3.5" />
+          <span>Owner Login</span>
+        </button>
+      </div>
+
+      {/* Shop Header Card (full-width split on PC, stacked on mobile) */}
+      <header
+        className="relative overflow-hidden rounded-[26px] p-6 text-white shadow-sm lg:p-8"
+        style={{ background: 'linear-gradient(135deg, #1676D4 0%, #0A4E94 60%, #052B57 100%)' }}
+      >
         <div
-          className="pointer-events-none absolute -top-12 -right-10 h-40 w-40 rounded-full"
+          className="pointer-events-none absolute -top-12 -right-10 h-56 w-56 rounded-full"
           style={{ background: 'radial-gradient(circle, rgba(124, 196, 255, 0.30), transparent 70%)' }}
         />
-        <div className="relative flex items-start gap-3.5">
-          <img
-            src={appLogo}
-            alt={settings.brand_name}
-            className="h-13 w-13 shrink-0 rounded-2xl object-cover shadow-md ring-1 ring-[#F7B94B]/45"
-          />
-          <div className="min-w-0">
-            <p className="text-[11px] font-semibold tracking-[0.14em] text-[#F7B94B] uppercase">
-              Digital Loyalty Card
-            </p>
-            <h1 className="mt-0.5 font-display text-[clamp(1.5rem,4vw,2rem)] leading-tight font-extrabold tracking-tight text-white">
-              {loadingMeta ? 'Loading shop...' : settings.brand_name}
-            </h1>
-            {settings.tagline && (
-              <p className="mt-1 text-sm leading-relaxed text-sky-50/85">{settings.tagline}</p>
-            )}
-          </div>
-        </div>
 
-        {(settings.hours || settings.address || phoneDial) && (
-          <div className="relative mt-5 space-y-2 border-t border-white/15 pt-4 text-[13px] text-sky-50/90">
-            {settings.hours && (
-              <div className="flex items-start gap-2.5">
-                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#F7B94B]" />
-                <span>{settings.hours}</span>
-              </div>
-            )}
-            {settings.address && (
-              <div className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#F7B94B]" />
-                <span>{settings.address}</span>
-              </div>
-            )}
-            {phoneDial && (
-              <div className="flex flex-wrap gap-2 pt-2">
-                <a
-                  href={`tel:${phoneDial}`}
-                  className="inline-flex items-center gap-2 rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-[#063263] transition hover:bg-sky-50"
-                >
-                  <Phone className="h-3.5 w-3.5" />
-                  <span>Call {settings.contact_number}</span>
-                </a>
-                <a
-                  href={`sms:${phoneDial}`}
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
-                >
-                  <MessageSquare className="h-3.5 w-3.5" />
-                  <span>Text Shop</span>
-                </a>
-              </div>
-            )}
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-start gap-4">
+            <img
+              src={appLogo}
+              alt={settings.brand_name}
+              className="h-14 w-14 shrink-0 rounded-2xl object-cover shadow-md ring-2 ring-[#F7B94B]/50 lg:h-16 lg:w-16"
+            />
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold tracking-[0.14em] text-[#F7B94B] uppercase">
+                Digital Loyalty Card
+              </p>
+              <h1 className="mt-0.5 font-display text-[clamp(1.5rem,3vw,2.25rem)] leading-tight font-extrabold tracking-tight text-white">
+                {loadingMeta ? 'Loading shop...' : settings.brand_name}
+              </h1>
+              {settings.tagline && (
+                <p className="mt-1 max-w-xl text-sm leading-relaxed text-sky-50/90 lg:text-[15px]">
+                  {settings.tagline}
+                </p>
+              )}
+            </div>
           </div>
-        )}
+
+          {(settings.hours || settings.address || phoneDial) && (
+            <div className="space-y-2 border-t border-white/15 pt-4 text-[13px] text-sky-50/95 lg:min-w-[300px] lg:border-t-0 lg:border-l lg:pt-0 lg:pl-7">
+              {settings.hours && (
+                <div className="flex items-start gap-2.5">
+                  <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#F7B94B]" />
+                  <span>{settings.hours}</span>
+                </div>
+              )}
+              {settings.address && (
+                <div className="flex items-start gap-2.5">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#F7B94B]" />
+                  <span>{settings.address}</span>
+                </div>
+              )}
+              {phoneDial && (
+                <div className="flex flex-wrap gap-2 pt-2">
+                  <a
+                    href={`tel:${phoneDial}`}
+                    className="inline-flex items-center gap-2 rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-[#063263] transition hover:bg-sky-50"
+                  >
+                    <Phone className="h-3.5 w-3.5" />
+                    <span>Call {settings.contact_number}</span>
+                  </a>
+                  <a
+                    href={`sms:${phoneDial}`}
+                    className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
+                  >
+                    <MessageSquare className="h-3.5 w-3.5" />
+                    <span>Text Shop</span>
+                  </a>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </header>
 
       {metaError && (
@@ -167,8 +193,10 @@ export function HomeView({ settings, rewards, loadingMeta, metaError }: HomeView
         </div>
       )}
 
-      {/* Check My Stamps Section */}
-      <section className="card-elevated mt-5 rounded-[24px] p-5 sm:p-6">
+      {/* Responsive 2-column Bento Layout on PC, stacked cleanly on Phone */}
+      <div className="mt-5 grid grid-cols-1 gap-5 lg:mt-6 lg:grid-cols-[1.12fr_0.88fr] lg:items-start lg:gap-6">
+        {/* Left Column: Check My Stamps + Digital Loyalty Card */}
+        <section className="card-elevated rounded-[24px] p-5 sm:p-6 lg:p-7">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EAF3FC] text-[#0B5CAD]">
             <Search className="h-4 w-4" />
@@ -252,10 +280,42 @@ export function HomeView({ settings, rewards, loadingMeta, metaError }: HomeView
             />
           </div>
         )}
+        {!customerStatus && !notFound && !lookupError && (
+          <div className="mt-5 hidden rounded-2xl border border-dashed border-[#B6CBE2] bg-[#F5F9FF] p-5 lg:block">
+            <p className="font-display text-sm font-bold text-[#0F2137]">
+              How to collect stamps
+            </p>
+            <div className="mt-3 grid grid-cols-3 gap-3 text-xs text-[#3B536E]">
+              <div className="rounded-xl bg-white p-3 ring-1 ring-[#D6E3F0]">
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#EAF3FC] font-display text-xs font-extrabold text-[#0B5CAD]">
+                  1
+                </span>
+                <p className="mt-2 font-semibold text-[#0F2137]">Visit the shop</p>
+                <p className="mt-0.5 text-[11px] text-[#647D99]">Drop off laundry at the counter.</p>
+              </div>
+              <div className="rounded-xl bg-white p-3 ring-1 ring-[#D6E3F0]">
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#EAF3FC] font-display text-xs font-extrabold text-[#0B5CAD]">
+                  2
+                </span>
+                <p className="mt-2 font-semibold text-[#0F2137]">Scan counter QR</p>
+                <p className="mt-0.5 text-[11px] text-[#647D99]">Staff approves your stamp live.</p>
+              </div>
+              <div className="rounded-xl bg-white p-3 ring-1 ring-[#D6E3F0]">
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#FFF7E6] font-display text-xs font-extrabold text-[#B45309]">
+                  3
+                </span>
+                <p className="mt-2 font-semibold text-[#0F2137]">Unlock perks</p>
+                <p className="mt-0.5 text-[11px] text-[#647D99]">Save your card as PNG or PDF.</p>
+              </div>
+            </div>
+          </div>
+        )}
       </section>
 
-      {/* Rewards Roadmap */}
-      <section className="card-elevated mt-5 rounded-[24px] p-5 sm:p-6">
+      {/* Right Column: Rewards Roadmap + Services & Price List */}
+      <div className="space-y-5 lg:space-y-6">
+        {/* Rewards Roadmap */}
+        <section className="card-elevated rounded-[24px] p-5 sm:p-6">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF7E6] text-[#B87010]">
             <Gift className="h-4 w-4" />
@@ -346,8 +406,8 @@ export function HomeView({ settings, rewards, loadingMeta, metaError }: HomeView
         )}
       </section>
 
-      {/* Services & Price List */}
-      <section className="card-elevated mt-5 rounded-[24px] p-5 sm:p-6">
+        {/* Services & Price List */}
+        <section className="card-elevated rounded-[24px] p-5 sm:p-6">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E6EFF9] text-[#3B536E]">
             <Receipt className="h-4 w-4" />
@@ -393,11 +453,23 @@ export function HomeView({ settings, rewards, loadingMeta, metaError }: HomeView
             ))}
           </ul>
         )}
-      </section>
+        </section>
+      </div>
+      </div>
 
-      <footer className="mt-8 text-center text-xs text-[#647D99]">
-        <p className="font-medium text-[#3B536E]">{settings.brand_name}</p>
-        <p className="mt-1">Scan the shop counter QR code to earn stamps on your next visit.</p>
+      <footer className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-[#D6E3F0] pt-6 text-center text-xs text-[#647D99] sm:flex-row sm:text-left">
+        <div>
+          <p className="font-semibold text-[#3B536E]">{settings.brand_name}</p>
+          <p className="mt-0.5">Scan the shop counter QR code to earn stamps on your next visit.</p>
+        </div>
+        <button
+          type="button"
+          onClick={onOpenOwner}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#D6E3F0] bg-white px-3 py-1.5 text-[11.5px] font-semibold text-[#647D99] transition hover:border-[#0B5CAD] hover:text-[#0B5CAD] cursor-pointer"
+        >
+          <Lock className="h-3 w-3" />
+          <span>Owner Login</span>
+        </button>
       </footer>
     </div>
   );

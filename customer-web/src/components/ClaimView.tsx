@@ -278,7 +278,7 @@ export function ClaimView({ token, settings, rewards, onGoHome }: ClaimViewProps
   }
 
   return (
-    <div className="mx-auto w-full max-w-lg px-4 pt-4 pb-12 sm:px-6">
+    <div className="mx-auto w-full max-w-lg px-4 pt-4 pb-12 sm:px-6 lg:max-w-4xl lg:pt-8">
       {/* Compact Brand Bar */}
       <div className="mb-4 flex items-center justify-between gap-3">
         <button
@@ -302,10 +302,11 @@ export function ClaimView({ token, settings, rewards, onGoHome }: ClaimViewProps
         </div>
       </div>
 
-      {/* Stage: Form */}
+      {/* Stage: Form (2-column split on PC showing rewards preview; zero Owner Login link) */}
       {stage === 'form' && (
-        <div className="card-elevated overflow-hidden rounded-[26px]">
-          <div className="px-6 py-5 text-white" style={{ background: 'linear-gradient(140deg, #1676D4 0%, #063263 100%)' }}>
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
+          <div className="card-elevated overflow-hidden rounded-[26px]">
+            <div className="px-6 py-5 text-white" style={{ background: 'linear-gradient(140deg, #1676D4 0%, #063263 100%)' }}>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-[11px] font-semibold text-[#F7B94B]">
               <Sparkles className="h-3 w-3" />
               QR Scan Detected
@@ -382,7 +383,7 @@ export function ClaimView({ token, settings, rewards, onGoHome }: ClaimViewProps
           </form>
 
           {rewards.length > 0 && (
-            <div className="border-t border-[#D6E3F0] bg-[#F0F6FC]/70 px-6 py-4">
+            <div className="border-t border-[#D6E3F0] bg-[#F0F6FC]/70 px-6 py-4 lg:hidden">
               <p className="text-[11px] font-bold tracking-wider text-[#647D99] uppercase">
                 Available Rewards
               </p>
@@ -404,6 +405,47 @@ export function ClaimView({ token, settings, rewards, onGoHome }: ClaimViewProps
               </div>
             </div>
           )}
+          </div>
+
+          <aside className="card-elevated hidden rounded-[26px] p-6 lg:block">
+            <p className="text-[11px] font-bold tracking-[0.12em] text-[#0B5CAD] uppercase">
+              Rewards You Can Unlock
+            </p>
+            <h2 className="mt-1 font-display text-lg font-extrabold text-[#0F2137]">
+              {settings.brand_name}
+            </h2>
+            {settings.hours && (
+              <p className="mt-1 text-xs text-[#647D99]">{settings.hours}</p>
+            )}
+            {rewards.length > 0 ? (
+              <ul className="mt-4 space-y-2.5">
+                {[...rewards]
+                  .sort((a, b) => a.stamps_required - b.stamps_required)
+                  .map((r) => (
+                    <li
+                      key={r.id}
+                      className="flex items-start gap-3 rounded-2xl border border-[#D6E3F0] bg-[#F5F9FF] p-3"
+                    >
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAF3FC] font-display text-sm font-extrabold tabular-nums text-[#0B5CAD]">
+                        {r.stamps_required}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="font-display text-sm font-bold text-[#0F2137]">
+                          {r.title}
+                        </div>
+                        {r.description && (
+                          <p className="text-xs text-[#647D99]">{r.description}</p>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+              </ul>
+            ) : (
+              <p className="mt-4 text-xs text-[#647D99]">
+                Collect stamps on every visit to unlock perks!
+              </p>
+            )}
+          </aside>
         </div>
       )}
 
